@@ -34,6 +34,7 @@ A later admin UI or API should write the same records. Point the repository at `
 | `breadcrumb` | Category trail shown on the product page |
 | `shopPosition` | Position in the shop listing |
 | `sourceUrl` | Original product URL |
+| `stockByStore` | Optional stock per store id. Each entry has `status` (`in_stock`, `order`, `unknown`), `quantity` (or `null`), and `label`. When the field or a store is missing, the shop shows the preview label `Op voorraad` from `site.pickup.inStockLabel`. A later stock API fills this map. |
 
 ### Category
 
@@ -49,7 +50,18 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, seasonal campaigns, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, and deal countdown are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
+`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, seasonal campaigns, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, and deal countdown are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
+
+### Pickup, rental, montage, SEO
+
+| Block | What it controls |
+| --- | --- |
+| `pickup` | Store picker copy, the preview stock label, and the “klaar om af te halen” sentences. `readyTomorrow` is used when the next pickup day is tomorrow. `readyOn` is used when Saturday and Sunday are skipped. Pickup from 13:00 is offered on the next Monday–Friday. |
+| `rental.categorySlugs` | Categories whose product pages show “Liever huren?” and the Louego link. |
+| `montage.categorySlugs` | Categories that offer “Montage in de winkel” at price `op aanvraag`. `dakdragers` and `ruitenwissers` are listed for later; those categories are not in the migrated catalog. |
+| `montage.excludeCategorySlugs` | Categories that never show montage, even under a parent that does. |
+| `appointments` | Appointment form copy and the preview time slots. Sunday is closed. |
+| `seo` | Site name, public site URL, title templates, and per-page titles and descriptions. |
 
 ## Later admin and API
 

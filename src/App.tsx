@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useCart } from "./cart/CartContext";
+import { AppointmentFlow } from "./components/AppointmentFlow";
 import { CampaignBanner } from "./components/CampaignBanner";
+import { ChosenStoreNote, PickupChoice } from "./components/PickupChoice";
 import { Countdown } from "./components/Countdown";
 import { MiniCart } from "./components/MiniCart";
+import { MontageOption } from "./components/MontageOption";
 import { NewsletterForm, welcomeOfferText } from "./components/NewsletterForm";
 import { NewsletterPopup } from "./components/NewsletterPopup";
+import { RentBlock } from "./components/RentBlock";
 import { ReviewsStrip } from "./components/Reviews";
 import { ShippingProgress } from "./components/ShippingProgress";
 import {
@@ -24,10 +28,13 @@ import {
   shopProducts,
 } from "./data/repository";
 import type { BundleConfig, Catalog, Category, Product, SiteContent } from "./data/types";
+import { usePickup } from "./pickup/PickupContext";
 import { getAccountAdapter } from "./services/account";
 import { getAlertAdapter } from "./services/alerts";
 import { cartAddOns, cartTotalCents, frequentlyBoughtTogether } from "./services/merchandising";
+import { formatPickupReady, getPickupNoticeAdapter, productInCategories, storeById } from "./services/pickup";
 import { activeCampaign, bundleProducts, bundleTotalCents, campaignBySlug, campaignProducts } from "./services/promotions";
+import { applyPageSeo, seoForLocation } from "./seo";
 
 type Storefront = { catalog: Catalog; site: SiteContent };
 
@@ -42,18 +49,11 @@ function useStorefront() {
   return { data, error };
 }
 
-function DocumentMeta({ site }: { site: SiteContent }) {
+function DocumentMeta({ catalog, site }: Storefront) {
+  const location = useLocation();
   useEffect(() => {
-    document.title = `${site.brand.name} — ${site.brand.slogan}`;
-    const description = `${site.brand.legalName}. ${site.brand.slogan} ${site.brand.subslogan}`;
-    let meta = document.querySelector('meta[name="description"]');
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.setAttribute("name", "description");
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute("content", description);
-  }, [site]);
+    applyPageSeo(site, seoForLocation(catalog, site, location.pathname, location.search), location.pathname, location.search);
+  }, [catalog, site, location.pathname, location.search]);
   return null;
 }
 
@@ -89,7 +89,7 @@ export default function App() {
   }
   return (
     <>
-      <DocumentMeta site={data.site} />
+      <DocumentMeta catalog={data.catalog} site={data.site} />
       <ScrollTop />
       <Header catalog={data.catalog} site={data.site} />
       <SiteCampaignBanner site={data.site} />
@@ -104,6 +104,7 @@ export default function App() {
         <Route path="/pakketten" element={<BundlesPage catalog={data.catalog} site={data.site} />} />
         <Route path="/campagne/:slug" element={<CampaignPage catalog={data.catalog} site={data.site} />} />
         <Route path="/afrekenen" element={<CheckoutPage catalog={data.catalog} site={data.site} />} />
+        <Route path="/afspraak" element={<AppointmentFlow catalog={data.catalog} site={data.site} />} />
         <Route path="/contact" element={<ContactPage site={data.site} />} />
         <Route path="/over-ons" element={<TextPage title="Over APC" text={data.site.pages.about} />} />
         <Route path="/verhuur" element={<RentalPage site={data.site} />} />
@@ -135,6 +136,8 @@ function SiteCampaignBanner({ site }: { site: SiteContent }) {
 
 function Header({ catalog, site }: Storefront) {
   const cart = useCart();
+  const pickup = usePickup();
+  const chosenStore = storeById(site, pickup.storeId);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -156,7 +159,7 @@ function Header({ catalog, site }: Storefront) {
           <span>
             {site.stores.length} winkels · {site.stores.map((store) => store.name).join(", ")}
           </span>
-          <span>{site.copy.pickup}</span>
+          <span>{chosenStore ? `${site.pickup.headerPrefix} ${chosenStore.name}` : site.copy.pickup}</span>
         </div>
       </div>
       <div className="wrap header-main">
@@ -232,7 +235,7 @@ function Footer({ site }: { site: SiteContent }) {
       </div>
       <div className="wrap footer-grid">
         <div>
-          <img className="footer-logo" src={site.brand.logo} alt="APC" />
+          <img className="footer-logo" src={site.brand.logo} alt={`${site.brand.name} — ${site.brand.slogan}`} />
           <p>{site.brand.slogan}</p>
           <p className="muted">{site.footerNote}</p>
         </div>
@@ -269,7 +272,7 @@ function Footer({ site }: { site: SiteContent }) {
         </div>
       </div>
       <div className="wrap footer-base">
-        © {site.brand.name} — {site.copy.specialism}
+        © {new Date().getFullYear()} {site.brand.legalName}
       </div>
     </footer>
   );
@@ -359,7 +362,7 @@ function Home({ catalog, site }: Storefront) {
             return (
               <Link key={item.slug} to={`/shop/${category.slug}`} className="cat-card cat-card-lg">
                 <div className="cat-media">
-                  {category.image ? <img src={category.image} alt="" /> : <span>{item.label.slice(0, 1)}</span>}
+                  {category.image ? <img src={category.image} alt={item.label} /> : <span>{item.label.slice(0, 1)}</span>}
                 </div>
                 <strong>{item.label}</strong>
                 {item.label !== category.name ? <span>{category.name}</span> : null}
@@ -372,7 +375,7 @@ function Home({ catalog, site }: Storefront) {
             {otherRoots.map((category) => (
               <Link key={category.slug} to={`/shop/${category.slug}`} className="cat-card">
                 <div className="cat-media">
-                  {category.image ? <img src={category.image} alt="" /> : <span>{category.name.slice(0, 1)}</span>}
+                  {category.image ? <img src={category.image} alt={category.name} /> : <span>{category.name.slice(0, 1)}</span>}
                 </div>
                 <strong>{category.name}</strong>
               </Link>
@@ -384,7 +387,7 @@ function Home({ catalog, site }: Storefront) {
       {deal ? (
         <section className="wrap section" id="actie">
           <div className="deal">
-            {deal.image ? <img src={deal.image} alt="" /> : null}
+            {deal.image ? <img src={deal.image} alt={deal.title} /> : null}
             <div>
               <p className="eyebrow">{site.home.dealTitle}</p>
               <h2>{deal.title}</h2>
@@ -618,6 +621,9 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
   const cart = useCart();
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
+  const [fulfillment, setFulfillment] = useState<"pickup" | "home">("pickup");
+  const showRent = productInCategories(catalog, product, site.rental.categorySlugs);
+  const showMontage = productInCategories(catalog, product, site.montage.categorySlugs, site.montage.excludeCategorySlugs);
   const companions = frequentlyBoughtTogether(catalog, site, product);
   const images = productGallery(product);
   useEffect(() => {
@@ -654,7 +660,7 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
                   aria-label={index === 0 && product.renderImage ? "Lifestylefoto" : `Productfoto ${index}`}
                   aria-pressed={index === active}
                 >
-                  <img src={image.thumb} alt="" />
+                  <img src={image.thumb} alt={`${product.name}, foto ${index + 1}`} />
                 </button>
               ))}
             </div>
@@ -680,6 +686,29 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
               In winkelmand
             </button>
           </div>
+          <div className="fulfillment">
+            <label className={fulfillment === "pickup" ? "fulfillment-option selected" : "fulfillment-option"}>
+              <input
+                type="radio"
+                name="fulfillment"
+                checked={fulfillment === "pickup"}
+                onChange={() => setFulfillment("pickup")}
+              />
+              Gratis afhalen
+            </label>
+            <label className={fulfillment === "home" ? "fulfillment-option selected" : "fulfillment-option"}>
+              <input
+                type="radio"
+                name="fulfillment"
+                checked={fulfillment === "home"}
+                onChange={() => setFulfillment("home")}
+              />
+              Levering aan huis
+            </label>
+          </div>
+          {fulfillment === "pickup" ? <PickupChoice site={site} product={product} /> : null}
+          {showMontage ? <MontageOption site={site} product={product} /> : null}
+          {showRent ? <RentBlock site={site} /> : null}
           <ProductAlerts site={site} product={product} />
           <div className="desc">
             <h2>Beschrijving</h2>
@@ -770,6 +799,9 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
     site,
     cart.lines.map((line) => line.productId),
   );
+  const montageProduct = lines.find(({ product }) =>
+    productInCategories(catalog, product, site.montage.categorySlugs, site.montage.excludeCategorySlugs),
+  )?.product;
 
   return (
     <main className="wrap page">
@@ -784,7 +816,7 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
             {lines.map(({ line, product }) => (
               <li key={product.id}>
                 <Link to={`/shop/${product.slug}`}>
-                  {productCardImage(product) ? <img src={productCardImage(product)!} alt="" /> : null}
+                  {productCardImage(product) ? <img src={productCardImage(product)!} alt={product.name} /> : null}
                 </Link>
                 <div>
                   <Link to={`/shop/${product.slug}`}>{product.name}</Link>
@@ -808,6 +840,8 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
           </ul>
           <aside className="cart-summary">
             <h2>Overzicht</h2>
+            <ChosenStoreNote site={site} />
+            {montageProduct ? <MontageOption site={site} product={montageProduct} /> : null}
             <ShippingProgress site={site} totalCents={total} />
             <p>
               Totaal <strong>{formatPrice(total)}</strong>
@@ -871,16 +905,29 @@ function LoginPage({ site }: { site: SiteContent }) {
 
 function CheckoutPage({ catalog, site }: Storefront) {
   const cart = useCart();
+  const pickup = usePickup();
   const [sent, setSent] = useState(false);
+  const [delivery, setDelivery] = useState<"pickup" | "home">("pickup");
+  const [storeError, setStoreError] = useState<string | null>(null);
   const [accountNote, setAccountNote] = useState<string | null>(null);
+  const [pickupNote, setPickupNote] = useState<string | null>(null);
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item) => item.product);
   const total = lines.reduce((sum, item) => sum + (item.product!.priceCents ?? 0) * item.line.quantity, 0);
+  const chosenStore = storeById(site, pickup.storeId);
+  const montageProduct = lines.find(
+    (item) => item.product && productInCategories(catalog, item.product, site.montage.categorySlugs, site.montage.excludeCategorySlugs),
+  )?.product;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    if (delivery === "pickup" && !chosenStore) {
+      setStoreError(site.pickup.chooseStoreHint);
+      return;
+    }
+    setStoreError(null);
     const wantsAccount = form.get("createAccount") === "on";
     if (wantsAccount) {
       void getAccountAdapter(site.integrations.accounts)
@@ -889,6 +936,17 @@ function CheckoutPage({ catalog, site }: Storefront) {
           name: String(form.get("name") || ""),
         })
         .then((result) => setAccountNote(result.message));
+    }
+    if (delivery === "pickup" && chosenStore) {
+      void getPickupNoticeAdapter(site.integrations.pickupNotice)
+        .notifyReady({
+          storeId: chosenStore.id,
+          email: String(form.get("email") || ""),
+          phone: String(form.get("phone") || ""),
+          readyLabel: formatPickupReady(site),
+          productIds: lines.map((item) => item.product!.id),
+        })
+        .then((result) => setPickupNote(result.message));
     }
     setSent(true);
   }
@@ -911,8 +969,15 @@ function CheckoutPage({ catalog, site }: Storefront) {
           voorlopig de huidige webshop.
         </p>
         {accountNote ? <p className="notice">{accountNote}</p> : null}
+        {pickupNote ? <p className="notice">{pickupNote}</p> : null}
+        {delivery === "pickup" && chosenStore ? (
+          <p>
+            Afhalen in {chosenStore.name}, {chosenStore.street}. {formatPickupReady(site)}.
+          </p>
+        ) : null}
         <p>
-          {site.stores[0].name}: <a href={`tel:${site.stores[0].phoneHref}`}>{site.stores[0].phone}</a>
+          {(chosenStore ?? site.stores[0]).name}:{" "}
+          <a href={`tel:${(chosenStore ?? site.stores[0]).phoneHref}`}>{(chosenStore ?? site.stores[0]).phone}</a>
         </p>
         <Link className="btn btn-primary" to="/contact">
           Naar contact
@@ -943,11 +1008,22 @@ function CheckoutPage({ catalog, site }: Storefront) {
         </label>
         <label>
           Levering
-          <select name="delivery" defaultValue="pickup">
+          <select
+            name="delivery"
+            value={delivery}
+            onChange={(event) => setDelivery(event.target.value === "home" ? "home" : "pickup")}
+          >
             <option value="pickup">Gratis ophalen in een winkel</option>
             <option value="home">Levering aan huis</option>
           </select>
         </label>
+        {delivery === "pickup" ? (
+          <>
+            <PickupChoice site={site} products={lines.map((item) => item.product!)} />
+            {storeError ? <p className="notice">{storeError}</p> : null}
+            {montageProduct ? <MontageOption site={site} product={montageProduct} /> : null}
+          </>
+        ) : null}
         <p>
           Totaal <strong>{formatPrice(total)}</strong> incl. btw
         </p>
@@ -1011,7 +1087,7 @@ function CampaignPage({ catalog, site }: Storefront) {
         {campaign.startsOn} tot {campaign.endsOn}
         {active ? " · nu actief" : ""}
       </p>
-      {campaign.image ? <img className="campaign-hero" src={campaign.image} alt="" /> : null}
+      {campaign.image ? <img className="campaign-hero" src={campaign.image} alt={campaign.title} /> : null}
       <NewsletterForm site={site} source="campaign" buttonLabel={site.newsletter.dealSignupButton} />
       <ProductBrowser products={products} />
     </main>
@@ -1094,7 +1170,7 @@ function RentalPage({ site }: { site: SiteContent }) {
       <h1>Verhuur</h1>
       <Prose text={site.pages.rental} />
       <p>
-        <a className="btn btn-primary" href={site.copy.rentalUrl}>
+        <a className="btn btn-primary" href={site.copy.rentalUrl} target="_blank" rel="noopener noreferrer">
           {site.copy.rentalUrl.replace(/^https?:\/\//, "")}
         </a>
       </p>

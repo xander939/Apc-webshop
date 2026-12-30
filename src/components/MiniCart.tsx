@@ -3,6 +3,7 @@ import { useCart } from "../cart/CartContext";
 import { formatPrice, productCardImage } from "../data/repository";
 import type { Catalog, SiteContent } from "../data/types";
 import { cartTotalCents } from "../services/merchandising";
+import { ChosenStoreNote } from "./PickupChoice";
 import { ShippingProgress } from "./ShippingProgress";
 
 export function MiniCart({
@@ -39,7 +40,7 @@ export function MiniCart({
             <ul className="minicart-lines">
               {lines.map(({ line, product }) => (
                 <li key={product!.id}>
-                  {productCardImage(product!) ? <img src={productCardImage(product!)!} alt="" /> : null}
+                  {productCardImage(product!) ? <img src={productCardImage(product!)!} alt={product!.name} /> : null}
                   <div>
                     <Link to={`/shop/${product!.slug}`} onClick={onClose}>
                       {product!.name}
@@ -51,6 +52,7 @@ export function MiniCart({
                 </li>
               ))}
             </ul>
+            <ChosenStoreNote site={site} />
             <ShippingProgress site={site} totalCents={total} />
             <p>
               Totaal <strong>{formatPrice(total)}</strong>

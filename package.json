@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "sync-data": "node scripts/sync-data.mjs",
+    "write-seo": "node scripts/write-seo.mjs",
     "import-renders": "python3 scripts/import-renders.py",
     "predev": "node scripts/sync-data.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173",

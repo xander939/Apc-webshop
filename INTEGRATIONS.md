@@ -17,6 +17,10 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | `account` / `alerts` | Placeholder copy for account creation, stock alerts, and price alerts. |
 | `loyalty` | Points model only. `visible: false`, so the shop does not show it. |
 | `reviews` | Combined Google score shown as one strip under the home hero. Per-store ratings stay in this block for a later update and are not displayed. `quotes` stays empty until real review texts are added. |
+| `pickup` | Copy for store choice and the ready-for-pickup line. The chosen store is remembered in `localStorage` under `pickup.storageKey`. |
+| `rental` | “Liever huren?” block. `categorySlugs` decides which product pages show it. The button opens `url` in a new tab. |
+| `montage` / `appointments` | Montage offer and the appointment form. Prices stay `op aanvraag`. Time slots are a preview until an agenda is connected. |
+| `seo` | Titles, descriptions, and the public site URL used by canonical tags, Open Graph, `robots.txt`, and `sitemap.xml`. |
 | `integrations` | Which adapter to use. Today every provider is `preview` or `site-json`. |
 
 ## Adapters
@@ -29,8 +33,11 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | Campaign, deal, and bundle helpers | `src/services/promotions.ts` | Future admin/API when `integrations.promotions.source` becomes `api`. |
 | Cart rules | `src/services/merchandising.ts` | Same rules, later edited in the admin. |
 | `loadReviews` | `src/services/reviews.ts` | Google Places API. Set `integrations.reviews.provider` to `google-places` and fetch ratings on the server. The shop already reads `site.reviews`. |
+| `getPickupNoticeAdapter` | `src/services/pickup.ts` | `POST /api/notifications/pickup-ready` for the “klaar om af te halen” e-mail and SMS. Set `integrations.pickupNotice.provider` to `api`. |
+| `getAppointmentAdapter` | `src/services/appointments.ts` | `POST /api/appointments`. Set `integrations.appointments.provider` to `api`. |
+| Stock | `product.stockByStore` | Per-store stock API. Set `integrations.stock.provider` to `api` and write quantities into the catalog. Until then the shop shows `Op voorraad`. |
 
-Preview submissions are stored in `localStorage` under `apc-preview-inbox-v1`. The newsletter popup remembers a visitor in `apc-newsletter-popup-v1` and does not open on checkout.
+Preview submissions are stored in `localStorage` under `apc-preview-inbox-v1`. The newsletter popup remembers a visitor in `apc-newsletter-popup-v1` and does not open on checkout. The chosen pickup store is stored in `apc-pickup-store-v1`.
 
 ## Catalog notes
 

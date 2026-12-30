@@ -18,7 +18,7 @@ The script writes WebP files to `public/media/renders/` and updates `data/catalo
 
 A later admin UI or API can write the same JSON shape. Switch the repository to `/api/catalog` and `/api/site`, or set `VITE_CATALOG_URL` and `VITE_SITE_URL`.
 
-Newsletter, alerts, accounts, campaigns, and bundles go through adapters in `src/services/`. Provider names live in `data/site.json`. See `INTEGRATIONS.md`.
+Newsletter, alerts, accounts, campaigns, bundles, pickup notices, and appointments go through adapters in `src/services/`. Provider names live in `data/site.json`. See `INTEGRATIONS.md`. `npm run sync-data` also writes `public/sitemap.xml` and `public/robots.txt`.
 
 ## Develop
 

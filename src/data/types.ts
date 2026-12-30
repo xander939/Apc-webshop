@@ -4,6 +4,17 @@ export type ProductImage = {
   role: "primary" | "gallery";
 };
 
+export type StockStatus = "in_stock" | "order" | "unknown";
+
+/** Per-store stock. Omit the map, or a store, until a stock API fills it. */
+export type StoreStock = {
+  status: StockStatus;
+  quantity: number | null;
+  label: string;
+  /** True while the shop is showing the preview fallback, not a counted quantity. */
+  mock?: boolean;
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -24,6 +35,11 @@ export type Product = {
   breadcrumb: { name: string; slug: string }[];
   shopPosition: number;
   sourceUrl: string;
+  /**
+   * Stock per store id. Missing entries use the preview fallback in site.pickup
+   * ("Op voorraad") until a stock API writes real quantities.
+   */
+  stockByStore?: Record<string, StoreStock>;
 };
 
 export type Category = {
@@ -129,6 +145,11 @@ export type SiteContent = {
   alerts: AlertConfig;
   loyalty: LoyaltyConfig;
   reviews: ReviewsConfig;
+  pickup: PickupConfig;
+  rental: RentalConfig;
+  montage: MontageConfig;
+  appointments: AppointmentConfig;
+  seo: SeoConfig;
   integrations: IntegrationConfig;
   pages: Record<string, string>;
   media: Record<string, string>;
@@ -244,6 +265,69 @@ export type IntegrationConfig = {
   promotions: { source: "site-json" | "api" };
   orders: { provider: "preview" | "api" };
   reviews: { provider: "site-json" | "google-places" };
+  pickupNotice: { provider: "preview" | "api" };
+  appointments: { provider: "preview" | "api" };
+  stock: { provider: "preview" | "api" };
+};
+
+export type PickupConfig = {
+  storeLegend: string;
+  chooseStoreHint: string;
+  headerPrefix: string;
+  inStockLabel: string;
+  readyTomorrow: string;
+  readyOn: string;
+  orderNote: string;
+  storageKey: string;
+};
+
+export type RentalConfig = {
+  title: string;
+  text: string;
+  button: string;
+  url: string;
+  categorySlugs: string[];
+};
+
+export type MontageConfig = {
+  title: string;
+  text: string;
+  priceLabel: string;
+  button: string;
+  categorySlugs: string[];
+  excludeCategorySlugs: string[];
+};
+
+export type AppointmentConfig = {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  previewNote: string;
+  submit: string;
+  confirmTitle: string;
+  confirmText: string;
+  daysAhead: number;
+  weekdaySlots: string[];
+  saturdaySlots: string[];
+};
+
+export type SeoPage = {
+  title: string;
+  description: string;
+};
+
+export type SeoConfig = {
+  siteName: string;
+  siteUrl: string;
+  defaultTitle: string;
+  defaultDescription: string;
+  categoryTitle: string;
+  categoryDescription: string;
+  productTitle: string;
+  productDescription: string;
+  campaignTitle: string;
+  searchTitle: string;
+  pages: Record<string, SeoPage>;
 };
 
 export type StoreReview = {

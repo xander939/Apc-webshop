@@ -4,7 +4,7 @@ import type { Campaign } from "../data/types";
 export function CampaignBanner({ campaign, slim = false }: { campaign: Campaign; slim?: boolean }) {
   return (
     <aside className={slim ? "campaign-banner slim" : "campaign-banner"}>
-      {campaign.image && !slim ? <img src={campaign.image} alt="" /> : null}
+      {campaign.image && !slim ? <img src={campaign.image} alt={campaign.title} /> : null}
       <div>
         <p className="eyebrow">{campaign.season}</p>
         <h2>{campaign.title}</h2>

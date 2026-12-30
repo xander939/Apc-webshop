@@ -582,6 +582,43 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
 .cart-summary { padding: 20px; height: fit-content; display: grid; gap: 8px; }
 .text-btn { border: 0; background: none; color: var(--orange-deep); font-weight: 800; padding: 0; cursor: pointer; }
 .checkout { display: grid; gap: 12px; max-width: 460px; }
+.appointment-form { max-width: 560px; }
+.fulfillment { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.fulfillment-option, .store-option, .slot {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  background: var(--paper);
+  font-weight: 800;
+  cursor: pointer;
+}
+.fulfillment-option.selected, .store-option.selected { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(227, 107, 34, 0.12); }
+.pickup-choice, .slot-pick { border: 0; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; scroll-margin-top: 190px; }
+.appointment-form, .rent-block, .montage-option { scroll-margin-top: 190px; }
+.pickup-choice legend, .slot-pick legend { font-weight: 800; color: var(--navy); padding: 0; }
+.store-pick { display: grid; gap: 8px; }
+.store-option span { display: grid; gap: 2px; }
+.store-option small { font-weight: 600; color: var(--muted); }
+.pickup-ready { margin: 0; font-weight: 800; color: var(--navy); }
+.chosen-store { margin: 0; font-weight: 800; color: var(--navy); }
+.chosen-store span { display: block; font-weight: 600; color: var(--muted); }
+.rent-block, .montage-option {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  display: grid;
+  gap: 8px;
+}
+.rent-block { background: #fff6ee; }
+.rent-block h2, .montage-option h2 { font-size: 1.25rem; margin: 0; }
+.slot-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot { align-items: center; }
+.slot.taken { opacity: 0.55; cursor: not-allowed; }
 .checkout label, .buy-row label, .cart-lines label { display: grid; gap: 4px; font-weight: 800; }
 .store-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 20px; }
 .store-card { padding: 20px; }
@@ -667,4 +704,5 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   .cart-lines li { grid-template-columns: 72px 1fr; }
   .cart-lines img { width: 72px; height: 72px; }
   .cart-lines strong { grid-column: 2; }
+  .fulfillment { grid-template-columns: 1fr; }
 }

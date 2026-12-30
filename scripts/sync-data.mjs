@@ -9,3 +9,4 @@ mkdirSync(target, { recursive: true });
 for (const name of ["catalog.json", "site.json"]) {
   copyFileSync(resolve(root, "data", name), resolve(target, name));
 }
+await import("./write-seo.mjs");
