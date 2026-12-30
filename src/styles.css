@@ -168,6 +168,13 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   box-shadow: var(--shadow);
 }
 .hero-copy { padding: 12px 8px 12px 10px; }
+.hero-tagline {
+  margin: 0 0 10px;
+  color: var(--orange-deep);
+  font-weight: 800;
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
 .subslogan {
   margin: 0 0 0.7em;
   max-width: 28rem;

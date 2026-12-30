@@ -296,7 +296,7 @@ function Home({ catalog, site }: Storefront) {
       <section className="hero">
         <div className="wrap hero-shell">
           <div className="hero-copy">
-            <p className="eyebrow">{site.brand.tagline}</p>
+            <p className="hero-tagline">{site.brand.tagline}</p>
             <h1>{site.brand.slogan}</h1>
             <p className="subslogan">{site.brand.subslogan}</p>
             <p className="lead">{site.copy.homeWelcome}</p>
