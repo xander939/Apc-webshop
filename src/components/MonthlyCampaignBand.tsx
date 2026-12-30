@@ -17,10 +17,7 @@ export function MonthlyCampaignBand({ catalog, site }: { catalog: Catalog; site:
             <span className="month-band-label">{config.label}</span>
             <strong className="month-band-title">{campaign.title}</strong>
           </span>
-          <span className="month-band-desc">
-            {campaign.description}
-            {config.discountsAreExamples ? <span className="month-band-note">{config.exampleNote}</span> : null}
-          </span>
+          <span className="month-band-desc">{campaign.description}</span>
         </div>
         <Link className="month-band-cta" to={href}>
           {config.ctaLabel}

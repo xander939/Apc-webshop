@@ -60,8 +60,8 @@ A later admin UI or API should write the same records. Point the repository at `
 | --- | --- |
 | `label` | Band label, `Actie van de maand` |
 | `ctaLabel` | Button text on the band |
-| `exampleNote` | Note shown while discounts are examples |
-| `discountsAreExamples` | When `true`, the band shows `exampleNote` |
+| `exampleNote` | Internal note kept in the data. The shop does not display it. |
+| `discountsAreExamples` | Internal flag. When `true`, campaign discounts are still examples. The shop does not display a badge for it. |
 | `overrideMonth` | `1`–`12` forces that month. `null` uses the current calendar month. The preview site sets `1` so January is shown. |
 | `items` | One campaign per month. July and August share one item with `months: [7, 8]`. |
 

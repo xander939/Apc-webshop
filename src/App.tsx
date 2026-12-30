@@ -488,9 +488,6 @@ function ShopPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
           ? `${campaignFilter.description}. ${products.length} producten.`
           : `${products.length} producten uit de huidige APC-catalogus.`}
       </p>
-      {campaignFilter && site.monthlyCampaigns.discountsAreExamples ? (
-        <p className="placeholder-note">{site.monthlyCampaigns.exampleNote}</p>
-      ) : null}
       <CategoryChips site={site} categories={rootCategories(catalog)} campaignActive={Boolean(campaignFilter)} />
       <ProductBrowser products={products} />
     </main>

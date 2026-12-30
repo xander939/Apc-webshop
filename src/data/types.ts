@@ -214,8 +214,9 @@ export type MonthlyCampaign = {
 export type MonthlyCampaignConfig = {
   label: string;
   ctaLabel: string;
-  /** Shown because the listed discounts are preview examples, not confirmed shop rules. */
+  /** Internal note. Kept in the data and not displayed. */
   exampleNote: string;
+  /** Internal flag. Campaign discounts are still examples while this is true. */
   discountsAreExamples: boolean;
   /**
    * When set to 1–12, the band shows that month instead of the current month.
