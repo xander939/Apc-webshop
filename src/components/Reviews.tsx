@@ -26,7 +26,7 @@ export function ReviewsStrip({ site }: { site: SiteContent }) {
         ·
       </span>
       <span className="reviews-full">{reviews.summary}</span>
-      <span className="reviews-short">{formatReviewCount(reviews.combinedCount)} reviews</span>
+      <span className="reviews-short">{formatReviewCount(reviews.combinedCount)} Google-reviews</span>
       <span className="reviews-sep" aria-hidden="true">
         ·
       </span>
