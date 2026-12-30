@@ -1,5 +1,5 @@
 import type { BundleConfig, Campaign, Catalog, MonthlyCampaign, Product, SiteContent } from "../data/types";
-import { getCategory, getProduct, productsForCategory, searchProducts } from "../data/repository";
+import { formatPrice, getCategory, getProduct, productsForCategory, searchProducts } from "../data/repository";
 
 /**
  * Promotions are read from site.json today.
@@ -97,6 +97,62 @@ export function campaignProducts(catalog: Catalog, campaign: Campaign): Product[
 
 export function bundleProducts(catalog: Catalog, bundle: BundleConfig): Product[] {
   return productsForSlugs(catalog, bundle.productSlugs);
+}
+
+let campaignIdCache: { catalog: Catalog; campaignId: string; ids: Set<string> } | null = null;
+
+function campaignProductIds(catalog: Catalog, campaign: MonthlyCampaign): Set<string> {
+  if (campaignIdCache && campaignIdCache.catalog === catalog && campaignIdCache.campaignId === campaign.id) {
+    return campaignIdCache.ids;
+  }
+  const ids = new Set(monthlyCampaignProducts(catalog, campaign).map((product) => product.id));
+  campaignIdCache = { catalog, campaignId: campaign.id, ids };
+  return ids;
+}
+
+/** Percentage off for this product in the active monthly campaign, or null. */
+export function productDiscountPercent(catalog: Catalog, site: SiteContent, product: Product): number | null {
+  const campaign = activeMonthlyCampaign(site);
+  const percent = campaign?.discountPercent;
+  if (!campaign || percent == null || percent <= 0 || percent >= 100) return null;
+  return campaignProductIds(catalog, campaign).has(product.id) ? percent : null;
+}
+
+export type ProductSale = {
+  listCents: number | null;
+  saleCents: number | null;
+  discountPercent: number | null;
+};
+
+/** List price and the price after the active monthly campaign discount, rounded to cents. */
+export function productSale(catalog: Catalog, site: SiteContent, product: Product): ProductSale {
+  const listCents = product.priceCents;
+  const discountPercent = productDiscountPercent(catalog, site, product);
+  if (listCents == null || discountPercent == null) {
+    return { listCents, saleCents: listCents, discountPercent: null };
+  }
+  return {
+    listCents,
+    saleCents: Math.round((listCents * (100 - discountPercent)) / 100),
+    discountPercent,
+  };
+}
+
+export function salePriceCents(catalog: Catalog, site: SiteContent, product: Product): number {
+  return productSale(catalog, site, product).saleCents ?? 0;
+}
+
+/** Home delivery cost for a subtotal after discounts. Pickup stays free. */
+export function homeDeliveryCents(site: SiteContent, subtotalCents: number): number {
+  if (subtotalCents >= site.commerce.freeShippingFromCents) return 0;
+  return site.commerce.standardDeliveryCents;
+}
+
+/** Public free-delivery phrase, derived from the configurable threshold. */
+export function freeShippingLabel(site: SiteContent): string {
+  const cents = site.commerce.freeShippingFromCents;
+  const amount = cents % 100 === 0 ? `€${cents / 100}` : formatPrice(cents);
+  return `Gratis levering vanaf ${amount}`;
 }
 
 export function bundleTotalCents(products: Product[], bundle: BundleConfig): number | null {

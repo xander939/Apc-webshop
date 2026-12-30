@@ -9,16 +9,11 @@ export function ShippingProgress({ site, totalCents }: { site: SiteContent; tota
 
   return (
     <div className="ship-hint">
-      <p>
-        {under
-          ? `Nog ${formatPrice(remaining)} tot de previewdrempel van ${formatPrice(threshold)}.`
-          : `Uw mandje is boven de previewdrempel van ${formatPrice(threshold)}.`}
-      </p>
+      <p>{under ? `Nog ${formatPrice(remaining)} tot gratis levering` : "Gratis levering!"}</p>
       <div className="ship-bar" aria-hidden="true">
         <span style={{ width: `${progress}%` }} />
       </div>
       {under ? <p className="pickup-alt">{site.commerce.pickupLabel}</p> : null}
-      <p className="placeholder-note">{site.commerce.freeShippingNote}</p>
     </div>
   );
 }

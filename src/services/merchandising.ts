@@ -1,5 +1,6 @@
 import type { Catalog, Product, SiteContent } from "../data/types";
 import { getProduct } from "../data/repository";
+import { salePriceCents } from "./promotions";
 
 /** Rule-based companions from site.merchandising. Later an admin can edit the same rules. */
 export function frequentlyBoughtTogether(catalog: Catalog, site: SiteContent, product: Product): Product[] {
@@ -29,9 +30,14 @@ export function cartAddOns(catalog: Catalog, site: SiteContent, cartProductIds: 
     .slice(0, 4);
 }
 
-export function cartTotalCents(catalog: Catalog, lines: { productId: string; quantity: number }[]): number {
+export function cartTotalCents(
+  catalog: Catalog,
+  lines: { productId: string; quantity: number }[],
+  site: SiteContent,
+): number {
   return lines.reduce((sum, line) => {
     const product = catalog.products.find((item) => item.id === line.productId);
-    return sum + (product?.priceCents ?? 0) * line.quantity;
+    if (!product) return sum;
+    return sum + salePriceCents(catalog, site, product) * line.quantity;
   }, 0);
 }

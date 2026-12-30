@@ -8,6 +8,7 @@ import { MiniCart } from "./components/MiniCart";
 import { MontageOption } from "./components/MontageOption";
 import { NewsletterForm, welcomeOfferText } from "./components/NewsletterForm";
 import { NewsletterPopup } from "./components/NewsletterPopup";
+import { ProductPrice } from "./components/ProductPrice";
 import { RentBlock } from "./components/RentBlock";
 import { ReviewsStrip } from "./components/Reviews";
 import { ShippingProgress } from "./components/ShippingProgress";
@@ -35,7 +36,7 @@ import { getAccountAdapter } from "./services/account";
 import { getAlertAdapter } from "./services/alerts";
 import { cartAddOns, cartTotalCents, frequentlyBoughtTogether } from "./services/merchandising";
 import { formatPickupReady, getPickupNoticeAdapter, productInCategories, storeById } from "./services/pickup";
-import { activeCampaign, activeMonthlyCampaign, bundleProducts, bundleTotalCents, campaignBySlug, campaignProducts, monthlyCampaignProducts } from "./services/promotions";
+import { activeCampaign, activeMonthlyCampaign, bundleProducts, bundleTotalCents, campaignBySlug, campaignProducts, freeShippingLabel, homeDeliveryCents, monthlyCampaignProducts, productSale, salePriceCents } from "./services/promotions";
 import { applyPageSeo, seoForLocation } from "./seo";
 
 type Storefront = { catalog: Catalog; site: SiteContent };
@@ -98,7 +99,7 @@ export default function App() {
         <Route path="/" element={<Home catalog={data.catalog} site={data.site} />} />
         <Route path="/shop" element={<ShopPage catalog={data.catalog} site={data.site} />} />
         <Route path="/shop/:slug" element={<ShopSlug catalog={data.catalog} site={data.site} />} />
-        <Route path="/zoeken" element={<SearchPage catalog={data.catalog} />} />
+        <Route path="/zoeken" element={<SearchPage catalog={data.catalog} site={data.site} />} />
         <Route path="/winkelmandje" element={<CartPage catalog={data.catalog} site={data.site} />} />
         <Route path="/login" element={<LoginPage site={data.site} />} />
         <Route path="/account" element={<AccountPage site={data.site} />} />
@@ -158,7 +159,11 @@ function Header({ catalog, site }: Storefront) {
           <span>
             {site.stores.length} winkels · {site.stores.map((store) => store.name).join(", ")}
           </span>
-          <span>{chosenStore ? `${site.pickup.headerPrefix} ${chosenStore.name}` : site.copy.pickup}</span>
+          <span>
+            {chosenStore ? `${site.pickup.headerPrefix} ${chosenStore.name}` : site.copy.pickup}
+            {" · "}
+            {freeShippingLabel(site)}
+          </span>
         </div>
       </div>
       <div className="wrap header-main">
@@ -403,7 +408,7 @@ function Home({ catalog, site }: Storefront) {
         {site.home.usps.map((item) => (
           <Link key={item.title} to={item.href} className="usp">
             <strong>{item.title}</strong>
-            <span>{item.text}</span>
+            <span>{item.href === "/levering" ? freeShippingLabel(site) : item.text}</span>
           </Link>
         ))}
       </section>
@@ -413,7 +418,7 @@ function Home({ catalog, site }: Storefront) {
           <h2>Pakketten</h2>
           <Link to="/pakketten">Alle pakketten</Link>
         </div>
-        <BundleGrid catalog={catalog} bundles={site.bundles} />
+        <BundleGrid catalog={catalog} site={site} bundles={site.bundles} />
       </section>
 
       <section className="wrap section">
@@ -421,7 +426,7 @@ function Home({ catalog, site }: Storefront) {
           <h2>Uit de shop</h2>
           <Link to="/shop">Volledige catalogus</Link>
         </div>
-        <ProductGrid products={featured} />
+        <ProductGrid catalog={catalog} site={site} products={featured} />
       </section>
 
       <section className="wrap section">
@@ -489,7 +494,7 @@ function ShopPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
           : `${products.length} producten uit de huidige APC-catalogus.`}
       </p>
       <CategoryChips site={site} categories={rootCategories(catalog)} campaignActive={Boolean(campaignFilter)} />
-      <ProductBrowser products={products} />
+      <ProductBrowser catalog={catalog} site={site} products={products} />
     </main>
   );
 }
@@ -521,12 +526,12 @@ function CategoryPage({ catalog, site, category }: { catalog: Catalog; site: Sit
       <h1>{category.name}</h1>
       <p className="lead">{products.length} producten</p>
       <CategoryChips site={site} categories={children} />
-      <ProductBrowser products={products} />
+      <ProductBrowser catalog={catalog} site={site} products={products} />
     </main>
   );
 }
 
-function SearchPage({ catalog }: { catalog: Catalog }) {
+function SearchPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const [params] = useSearchParams();
   const query = params.get("q") ?? "";
   const products = searchProducts(catalog, query);
@@ -535,7 +540,7 @@ function SearchPage({ catalog }: { catalog: Catalog }) {
       <p className="eyebrow">Zoeken</p>
       <h1>{query ? `Resultaten voor “${query}”` : "Zoeken"}</h1>
       <p className="lead">{products.length} producten</p>
-      <ProductBrowser products={products} />
+      <ProductBrowser catalog={catalog} site={site} products={products} />
     </main>
   );
 }
@@ -566,17 +571,17 @@ function CategoryChips({
   );
 }
 
-function ProductBrowser({ products }: { products: Product[] }) {
+function ProductBrowser({ catalog, site, products }: { catalog: Catalog; site: SiteContent; products: Product[] }) {
   const [sort, setSort] = useState("catalog");
   const [page, setPage] = useState(1);
   const pageSize = 24;
   const sorted = useMemo(() => {
     const copy = [...products];
-    if (sort === "price-asc") copy.sort((a, b) => (a.priceCents ?? 0) - (b.priceCents ?? 0));
-    if (sort === "price-desc") copy.sort((a, b) => (b.priceCents ?? 0) - (a.priceCents ?? 0));
+    if (sort === "price-asc") copy.sort((a, b) => salePriceCents(catalog, site, a) - salePriceCents(catalog, site, b));
+    if (sort === "price-desc") copy.sort((a, b) => salePriceCents(catalog, site, b) - salePriceCents(catalog, site, a));
     if (sort === "name") copy.sort((a, b) => a.name.localeCompare(b.name, "nl"));
     return copy;
-  }, [products, sort]);
+  }, [catalog, products, site, sort]);
   const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
   const current = Math.min(page, pages);
   const slice = sorted.slice((current - 1) * pageSize, current * pageSize);
@@ -602,7 +607,7 @@ function ProductBrowser({ products }: { products: Product[] }) {
           </select>
         </label>
       </div>
-      <ProductGrid products={slice} />
+      <ProductGrid catalog={catalog} site={site} products={slice} />
       {pages > 1 ? (
         <div className="pager">
           <button disabled={current === 1} onClick={() => setPage(current - 1)}>
@@ -620,17 +625,17 @@ function ProductBrowser({ products }: { products: Product[] }) {
   );
 }
 
-function ProductGrid({ products }: { products: Product[] }) {
+function ProductGrid({ catalog, site, products }: { catalog: Catalog; site: SiteContent; products: Product[] }) {
   return (
     <div className="product-grid">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard key={product.id} catalog={catalog} site={site} product={product} />
       ))}
     </div>
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ catalog, site, product }: { catalog: Catalog; site: SiteContent; product: Product }) {
   const cart = useCart();
   const image = productCardImage(product);
   return (
@@ -642,9 +647,7 @@ function ProductCard({ product }: { product: Product }) {
         <h2>
           <Link to={`/shop/${product.slug}`}>{product.name}</Link>
         </h2>
-        <p className="price">
-          {formatPrice(product.priceCents)} <span>incl. btw</span>
-        </p>
+        <ProductPrice catalog={catalog} site={site} product={product} />
         <button className="btn btn-primary btn-small" onClick={() => cart.add(product)}>
           In winkelmand
         </button>
@@ -727,9 +730,7 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
         <div className="detail-copy">
           <p className="eyebrow">{product.sku ? `Artikel ${product.sku}` : "APC"}</p>
           <h1>{product.name}</h1>
-          <p className="price price-lg">
-            {formatPrice(product.priceCents)} <span>incl. btw</span>
-          </p>
+          <ProductPrice catalog={catalog} site={site} product={product} large />
           <div className="buy-row">
             <label>
               Aantal
@@ -781,13 +782,13 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
       {companions.length > 0 ? (
         <section className="section">
           <h2>Vaak samen gekocht</h2>
-          <ProductGrid products={companions} />
+          <ProductGrid catalog={catalog} site={site} products={companions} />
         </section>
       ) : null}
       {related.length > 0 ? (
         <section className="section">
           <h2>Ook in deze categorie</h2>
-          <ProductGrid products={related} />
+          <ProductGrid catalog={catalog} site={site} products={related} />
         </section>
       ) : null}
     </main>
@@ -851,7 +852,8 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item): item is { line: (typeof cart.lines)[number]; product: Product } => Boolean(item.product));
-  const total = cartTotalCents(catalog, cart.lines);
+  const total = cartTotalCents(catalog, cart.lines, site);
+  const deliveryCents = homeDeliveryCents(site, total);
   const addOns = cartAddOns(
     catalog,
     site,
@@ -878,7 +880,7 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
                 </Link>
                 <div>
                   <Link to={`/shop/${product.slug}`}>{product.name}</Link>
-                  <p>{formatPrice(product.priceCents)} incl. btw</p>
+                  <ProductPrice catalog={catalog} site={site} product={product} />
                   <label>
                     Aantal
                     <input
@@ -892,7 +894,7 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
                     Verwijderen
                   </button>
                 </div>
-                <strong>{formatPrice((product.priceCents ?? 0) * line.quantity)}</strong>
+                <strong>{formatPrice(salePriceCents(catalog, site, product) * line.quantity)}</strong>
               </li>
             ))}
           </ul>
@@ -905,7 +907,7 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
               Totaal <strong>{formatPrice(total)}</strong>
             </p>
             <p className="muted">
-              incl. btw. Levering aan huis: {formatPrice(site.commerce.standardDeliveryCents)}.
+              incl. btw. Levering aan huis: {deliveryCents === 0 ? "Gratis" : formatPrice(deliveryCents)}.
             </p>
             <Link className="btn btn-primary" to="/afrekenen">
               Bestelling afronden
@@ -918,7 +920,7 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
         <section className="section">
           <h2>Maak je bestelling compleet</h2>
           <p className="muted">Kleine aanvullingen onder {formatPrice(site.commerce.cartAddOnMaxCents)}.</p>
-          <ProductGrid products={addOns} />
+          <ProductGrid catalog={catalog} site={site} products={addOns} />
         </section>
       ) : null}
     </main>
@@ -972,7 +974,9 @@ function CheckoutPage({ catalog, site }: Storefront) {
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item) => item.product);
-  const total = lines.reduce((sum, item) => sum + (item.product!.priceCents ?? 0) * item.line.quantity, 0);
+  const subtotal = lines.reduce((sum, item) => sum + salePriceCents(catalog, site, item.product!) * item.line.quantity, 0);
+  const shipping = delivery === "home" ? homeDeliveryCents(site, subtotal) : 0;
+  const total = subtotal + shipping;
   const chosenStore = storeById(site, pickup.storeId);
   const montageProduct = lines.find(
     (item) => item.product && productInCategories(catalog, item.product, site.montage.categorySlugs, site.montage.excludeCategorySlugs),
@@ -1072,7 +1076,9 @@ function CheckoutPage({ catalog, site }: Storefront) {
             onChange={(event) => setDelivery(event.target.value === "home" ? "home" : "pickup")}
           >
             <option value="pickup">Gratis ophalen in een winkel</option>
-            <option value="home">Levering aan huis</option>
+            <option value="home">
+              Levering aan huis{homeDeliveryCents(site, subtotal) === 0 ? " — gratis" : ` — ${formatPrice(homeDeliveryCents(site, subtotal))}`}
+            </option>
           </select>
         </label>
         {delivery === "pickup" ? (
@@ -1082,6 +1088,12 @@ function CheckoutPage({ catalog, site }: Storefront) {
             {montageProduct ? <MontageOption site={site} product={montageProduct} /> : null}
           </>
         ) : null}
+        <p>
+          Subtotaal <strong>{formatPrice(subtotal)}</strong> incl. btw
+        </p>
+        <p>
+          Levering <strong>{shipping === 0 ? "Gratis" : formatPrice(shipping)}</strong>
+        </p>
         <p>
           Totaal <strong>{formatPrice(total)}</strong> incl. btw
         </p>
@@ -1125,7 +1137,7 @@ function BundlesPage({ catalog, site }: Storefront) {
       <p className="eyebrow">Pakketten</p>
       <h1>Maak het in één keer compleet</h1>
       <p className="lead">Pakketten uit bestaande APC-producten. Een bundelkorting is nog niet ingesteld.</p>
-      <BundleGrid catalog={catalog} bundles={site.bundles} />
+      <BundleGrid catalog={catalog} site={site} bundles={site.bundles} />
     </main>
   );
 }
@@ -1148,18 +1160,19 @@ function CampaignPage({ catalog, site }: Storefront) {
       </p>
       {campaignImage ? <img className="campaign-hero" src={campaignImage} alt={campaign.title} /> : null}
       <NewsletterForm site={site} source="campaign" buttonLabel={site.newsletter.dealSignupButton} />
-      <ProductBrowser products={products} />
+      <ProductBrowser catalog={catalog} site={site} products={products} />
     </main>
   );
 }
 
-function BundleGrid({ catalog, bundles }: { catalog: Catalog; bundles: BundleConfig[] }) {
+function BundleGrid({ catalog, site, bundles }: { catalog: Catalog; site: SiteContent; bundles: BundleConfig[] }) {
   const cart = useCart();
   return (
     <div className="bundle-grid">
       {bundles.map((bundle) => {
         const products = bundleProducts(catalog, bundle);
-        const total = bundleTotalCents(products, bundle);
+        const priced = products.map((product) => ({ ...product, priceCents: productSale(catalog, site, product).saleCents }));
+        const total = bundleTotalCents(priced, bundle);
         return (
           <article key={bundle.id} className="bundle-card">
             <h3>{bundle.title}</h3>
@@ -1168,7 +1181,7 @@ function BundleGrid({ catalog, bundles }: { catalog: Catalog; bundles: BundleCon
               {products.map((product) => (
                 <li key={product.id}>
                   <Link to={`/shop/${product.slug}`}>{product.name}</Link>
-                  <span>{formatPrice(product.priceCents)}</span>
+                  <span>{formatPrice(salePriceCents(catalog, site, product))}</span>
                 </li>
               ))}
             </ul>

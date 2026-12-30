@@ -3,6 +3,7 @@ import { useCart } from "../cart/CartContext";
 import { formatPrice, productCardImage } from "../data/repository";
 import type { Catalog, SiteContent } from "../data/types";
 import { cartTotalCents } from "../services/merchandising";
+import { productSale } from "../services/promotions";
 import { ChosenStoreNote } from "./PickupChoice";
 import { ShippingProgress } from "./ShippingProgress";
 
@@ -22,7 +23,7 @@ export function MiniCart({
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item) => item.product);
-  const total = cartTotalCents(catalog, cart.lines);
+  const total = cartTotalCents(catalog, cart.lines, site);
 
   return (
     <div className="minicart-backdrop" onClick={onClose}>
@@ -46,7 +47,10 @@ export function MiniCart({
                       {product!.name}
                     </Link>
                     <p>
-                      {line.quantity} × {formatPrice(product!.priceCents)}
+                      {line.quantity} × {formatPrice(productSale(catalog, site, product!).saleCents)}
+                      {productSale(catalog, site, product!).discountPercent
+                        ? ` (-${productSale(catalog, site, product!).discountPercent}%)`
+                        : ""}
                     </p>
                   </div>
                 </li>

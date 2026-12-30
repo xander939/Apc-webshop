@@ -50,7 +50,7 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, the monthly campaign band, seasonal campaign pages, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, deal countdown, and monthly campaign discounts are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
+`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce settings, login and account copy, newsletter and popup settings, the monthly deal countdown, the monthly campaign band, seasonal campaign pages, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The newsletter welcome discount, bundle discount, and deal countdown stay preview settings. Home delivery is free from `commerce.freeShippingFromCents` (currently 5000, €50) after discounts; below that the shop charges `commerce.standardDeliveryCents` (€6.95). A later backend can change both amounts in this same file. See `INTEGRATIONS.md`.
 
 ### Monthly campaigns
 
@@ -65,7 +65,21 @@ A later admin UI or API should write the same records. Point the repository at `
 | `overrideMonth` | `1`–`12` forces that month. `null` uses the current calendar month. The preview site sets `1` so January is shown. |
 | `items` | One campaign per month. July and August share one item with `months: [7, 8]`. |
 
-Each item has `id`, `months`, `title`, `description`, `categorySlug`, `searchQuery`, optional `searchTerms`, and `enabled`. The call to action opens `/shop/:categorySlug` when that category exists in `data/catalog.json`. Otherwise it opens `/shop?actie=maand`, and the filter unions `searchTerms` with `searchQuery`. The shop filter chip `Actie van de maand` uses the same mapping. The campaign has no countdown and no end-date timer.
+Each item has `id`, `months`, `title`, `description`, `categorySlug`, `searchQuery`, optional `searchTerms`, `discountPercent`, and `enabled`. The call to action opens `/shop/:categorySlug` when that category exists in `data/catalog.json`. Otherwise it opens `/shop?actie=maand`, and the filter unions `searchTerms` with `searchQuery`. The shop filter chip `Actie van de maand` uses the same mapping. The campaign has no countdown and no end-date timer.
+
+`discountPercent` is a simple percentage off every product in that campaign's selection. The sale price is `Math.round(listCents * (100 - discountPercent) / 100)`. Product cards, the product page, “Vaak samen gekocht”, cart add-ons, the cart, and checkout use that sale price. A campaign that is not a percentage, such as free montage, 3-for-2, an unspecified discount, a fixed bundle price, or a gift voucher, sets `discountPercent` to `null` and leaves list prices unchanged. January is `15`. May and the shared July/August campaign are `10`. A later backend can set the same field. The shop does not show a “Voorbeeldkorting” badge.
+
+### Commerce
+
+| Field | Meaning |
+| --- | --- |
+| `freeShippingFromCents` | Home delivery is €0 when the order subtotal after discounts is at least this amount. Currently `5000`. |
+| `standardDeliveryCents` | Home delivery cost below that threshold. Currently `695`. Pickup stays free. |
+| `freeShippingNote` | Short label kept with the commerce block, currently `Gratis levering vanaf €50`. |
+| `pickupLabel` | Pickup alternative shown in the cart while the order is under the free-delivery threshold. |
+| `cartAddOnMaxCents` | Cart add-ons stay under this list price. |
+
+The cart and mini-cart show `Nog €X tot gratis levering` until the discounted subtotal reaches the threshold, then `Gratis levering!`.
 
 ### Pickup, rental, montage, SEO
 

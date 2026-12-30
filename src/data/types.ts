@@ -115,6 +115,7 @@ export type SiteContent = {
     searchPlaceholder: string;
     specialism: string;
     pickup: string;
+    freeShippingLabel: string;
     contactTitle: string;
     rentalUrl: string;
     returnsDocument: string;
@@ -208,6 +209,11 @@ export type MonthlyCampaign = {
   searchQuery: string | null;
   /** Extra catalog search terms. The shop filter unions these with `searchQuery`. */
   searchTerms?: string[];
+  /**
+   * Simple percentage off every product in this campaign's selection.
+   * Null when the action is not a percentage, such as free montage or 3-for-2.
+   */
+  discountPercent: number | null;
   enabled: boolean;
 };
 
