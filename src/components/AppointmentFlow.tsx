@@ -5,6 +5,7 @@ import type { Catalog, SiteContent } from "../data/types";
 import { usePickup } from "../pickup/PickupContext";
 import { appointmentDates, formatAppointmentDate, getAppointmentAdapter, slotsForDate } from "../services/appointments";
 import { storeById } from "../services/pickup";
+import { SitePhoto } from "./SitePhoto";
 
 export function AppointmentFlow({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const pickup = usePickup();
@@ -62,6 +63,14 @@ export function AppointmentFlow({ catalog, site }: { catalog: Catalog; site: Sit
     <main className="wrap page">
       <p className="eyebrow">{site.appointments.eyebrow}</p>
       <h1>{site.appointments.title}</h1>
+      <SitePhoto
+        className="page-photo"
+        src={site.media.appointmentPhoto}
+        srcSmall={site.media.appointmentPhotoSmall}
+        alt={site.media.appointmentPhotoAlt}
+        sizes="(max-width: 900px) 92vw, 1160px"
+      />
+      <p className="appointment-caption">{site.media.appointmentCaption}</p>
       <p className="lead">{site.appointments.intro}</p>
       {product ? <p>Voor {product.name}.</p> : null}
       <p className="notice">{site.appointments.previewNote}</p>

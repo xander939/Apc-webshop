@@ -8,7 +8,7 @@ Edit products and site copy in `data/catalog.json` and `data/site.json`. Those t
 
 `renderImage` and `renderThumb` hold the AI lifestyle render. When `renderImage` is set, cards, home, and search show that render, and the product page puts it first while the original photos stay in the gallery.
 
-Import or refresh renders from a folder with `manifest.json`:
+Import or refresh renders from a folder with `manifest.json` and `images/<slug>.jpg`. Running the command again rewrites a product when its source image changed:
 
 ```bash
 npm run import-renders -- /path/to/apc-renders

@@ -12,6 +12,7 @@ import { NewsletterPopup } from "./components/NewsletterPopup";
 import { RentBlock } from "./components/RentBlock";
 import { ReviewsStrip } from "./components/Reviews";
 import { ShippingProgress } from "./components/ShippingProgress";
+import { SitePhoto } from "./components/SitePhoto";
 import {
   categoryTrail,
   childCategories,
@@ -106,7 +107,18 @@ export default function App() {
         <Route path="/afrekenen" element={<CheckoutPage catalog={data.catalog} site={data.site} />} />
         <Route path="/afspraak" element={<AppointmentFlow catalog={data.catalog} site={data.site} />} />
         <Route path="/contact" element={<ContactPage site={data.site} />} />
-        <Route path="/over-ons" element={<TextPage title="Over APC" text={data.site.pages.about} />} />
+        <Route
+          path="/over-ons"
+          element={
+            <TextPage
+              title="Over APC"
+              text={data.site.pages.about}
+              image={data.site.media.aboutPhoto}
+              imageSmall={data.site.media.aboutPhotoSmall}
+              imageAlt={data.site.media.aboutPhotoAlt}
+            />
+          }
+        />
         <Route path="/verhuur" element={<RentalPage site={data.site} />} />
         <Route path="/levering" element={<TextPage title="Levering aan huis" text={data.site.pages.delivery} />} />
         <Route path="/betaalwijze" element={<TextPage title="Betaalwijze" text={data.site.pages.payment} />} />
@@ -328,7 +340,13 @@ function Home({ catalog, site }: Storefront) {
             </div>
           </div>
           <div className="hero-visual">
-            <img className="hero-photo" src={site.media.heroShop} alt="APC medewerkers bij de bestelwagens" />
+            <SitePhoto
+              className="hero-photo"
+              src={site.media.heroShop}
+              srcSmall={site.media.heroShopSmall}
+              alt={site.media.heroShopAlt}
+              sizes="(max-width: 900px) 92vw, 540px"
+            />
           </div>
         </div>
       </section>
@@ -427,6 +445,13 @@ function Home({ catalog, site }: Storefront) {
           <h2>{site.home.storesTitle}</h2>
           <Link to="/contact">Contact</Link>
         </div>
+        <SitePhoto
+          className="section-photo"
+          src={site.media.storesPhoto}
+          srcSmall={site.media.storesPhotoSmall}
+          alt={site.media.storesPhotoAlt}
+          sizes="(max-width: 900px) 92vw, 1160px"
+        />
         <div className="store-grid">
           {site.stores.map((store) => (
             <article key={store.id} className="store-card">
@@ -446,13 +471,19 @@ function Home({ catalog, site }: Storefront) {
       </section>
 
       <section className="wrap section">
-        <div className="newsletter">
+        <div
+          className="newsletter"
+          style={{
+            backgroundImage: `linear-gradient(rgba(16, 37, 68, 0.74), rgba(16, 37, 68, 0.82)), image-set(url(${site.media.newsletterPhotoSmall}) 1x, url(${site.media.newsletterPhoto}) 2x)`,
+          }}
+        >
           <div>
             <h2>{site.newsletter.title}</h2>
             <p>{site.newsletter.text}</p>
             <p className="welcome-offer">{welcomeOfferText(site)}</p>
           </div>
           <NewsletterForm site={site} source="home" />
+          <img className="sr-only" src={site.media.newsletterPhoto} alt={site.media.newsletterPhotoAlt} />
         </div>
       </section>
     </main>
@@ -1134,6 +1165,13 @@ function ContactPage({ site }: { site: SiteContent }) {
     <main className="wrap page">
       <p className="eyebrow">Contact</p>
       <h1>{site.copy.contactTitle}</h1>
+      <SitePhoto
+        className="page-photo"
+        src={site.media.contactPhoto}
+        srcSmall={site.media.contactPhotoSmall}
+        alt={site.media.contactPhotoAlt}
+        sizes="(max-width: 900px) 92vw, 1160px"
+      />
       <div className="store-grid">
         {site.stores.map((store) => (
           <article key={store.id} className="store-card">
@@ -1192,10 +1230,31 @@ function ReturnsPage({ text, documentHref }: { text: string; documentHref: strin
   );
 }
 
-function TextPage({ title, text }: { title: string; text: string }) {
+function TextPage({
+  title,
+  text,
+  image,
+  imageSmall,
+  imageAlt,
+}: {
+  title: string;
+  text: string;
+  image?: string;
+  imageSmall?: string;
+  imageAlt?: string;
+}) {
   return (
     <main className="wrap page prose">
       <h1>{title}</h1>
+      {image ? (
+        <SitePhoto
+          className="page-photo"
+          src={image}
+          srcSmall={imageSmall}
+          alt={imageAlt || title}
+          sizes="(max-width: 900px) 92vw, 1160px"
+        />
+      ) : null}
       <Prose text={text} />
     </main>
   );

@@ -4,8 +4,8 @@
 Reads <folder>/manifest.json, writes optimized WebP files under
 public/media/renders/, and sets renderImage / renderThumb on matching
 products in data/catalog.json. Safe to run again when a new batch is added:
-existing products keep their renders, and a slug already in the catalog is
-updated in place.
+a slug already in the catalog is updated in place. If a source image changed,
+the WebP files are rewritten so improved renders replace the previous ones.
 
 Usage:
   npm run import-renders -- /path/to/apc-renders
@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -51,12 +52,24 @@ def safe_source(folder: Path, relative: str) -> Path | None:
     return source
 
 
+def source_digest(source: Path) -> str:
+    digest = hashlib.sha256()
+    with source.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def write_webp(source: Path, dest: Path, max_side: int, quality: int, force: bool) -> str:
+    """Rewrite the WebP when the source image changed, so a later re-run replaces improved renders."""
+    digest = source_digest(source)
+    stamp = dest.with_suffix(dest.suffix + ".sha256")
     if (
         not force
         and dest.exists()
         and dest.stat().st_size > 400
-        and dest.stat().st_mtime >= source.stat().st_mtime
+        and stamp.is_file()
+        and stamp.read_text(encoding="utf-8").strip() == digest
     ):
         return "kept"
     with Image.open(source) as image:
@@ -64,6 +77,7 @@ def write_webp(source: Path, dest: Path, max_side: int, quality: int, force: boo
         image.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
         dest.parent.mkdir(parents=True, exist_ok=True)
         image.save(dest, "WEBP", quality=quality, method=6)
+    stamp.write_text(digest + "\n", encoding="utf-8")
     return "wrote"
 
 
