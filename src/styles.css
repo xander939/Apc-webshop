@@ -282,20 +282,20 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin: 16px auto 0;
-  padding: 16px 24px;
+  gap: 16px;
+  margin: 18px auto 0;
+  padding: 36px 32px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper);
   color: var(--navy);
-  font-size: 1.15rem;
+  font-size: 23px;
   white-space: nowrap;
 }
-.reviews-strip .stars { font-size: 1.55rem; letter-spacing: 2px; }
-.reviews-strip strong { font-size: 1.4rem; font-weight: 800; }
-.reviews-strip .reviews-full, .reviews-strip .reviews-short { color: var(--muted); font-size: 1.15rem; }
-.reviews-strip a { font-size: 1.15rem; font-weight: 800; color: var(--orange-deep); }
+.reviews-strip .stars { font-size: 40px; letter-spacing: 3px; }
+.reviews-strip strong { font-size: 44px; font-weight: 800; line-height: 1; }
+.reviews-strip .reviews-full, .reviews-strip .reviews-short { color: var(--muted); font-size: 23px; }
+.reviews-strip a { font-size: 20px; font-weight: 800; color: var(--orange-deep); }
 .reviews-short { display: none; }
 .promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px auto 6px; }
 .promise {
