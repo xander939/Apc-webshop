@@ -209,8 +209,8 @@ function Home({ catalog, site }: Storefront) {
   return (
     <main>
       <section className="hero">
-        <div className="wrap hero-grid">
-          <div>
+        <div className="wrap hero-shell">
+          <div className="hero-copy">
             <p className="eyebrow">{site.brand.tagline}</p>
             <h1>{site.brand.slogan}</h1>
             <p className="lead">{site.copy.homeLead}</p>
@@ -223,9 +223,12 @@ function Home({ catalog, site }: Storefront) {
               </Link>
             </div>
           </div>
-          <div className="hero-card">
-            <img src={site.brand.logo} alt="" />
-            <p>{site.copy.specialism}</p>
+          <div className="hero-visual">
+            <img className="hero-photo" src={site.media.heroShop} alt="" />
+            <div className="hero-badge">
+              <img src={site.brand.logo} alt="" />
+              <p>{site.copy.specialism}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -286,7 +289,7 @@ function Home({ catalog, site }: Storefront) {
 function ShopPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const products = shopProducts(catalog);
   return (
-    <main className="wrap page">
+    <main className="wrap page page-shop">
       <p className="eyebrow">Shop</p>
       <h1>{site.brand.tagline}</h1>
       <p className="lead">{products.length} producten uit de huidige APC-catalogus.</p>
