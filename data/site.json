@@ -470,6 +470,7 @@
       }
     ]
   },
+  "bundleDiscountPercent": 10,
   "bundles": [
     {
       "id": "wintercheck-pakket",

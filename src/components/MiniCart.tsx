@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { useCart } from "../cart/CartContext";
 import { formatPrice, productCardImage } from "../data/repository";
 import type { Catalog, SiteContent } from "../data/types";
-import { cartTotalCents } from "../services/merchandising";
-import { productSale } from "../services/promotions";
+import { cartBundleDiscountCents, cartLineTotalCents, cartTotalCents } from "../services/merchandising";
+import { bundleDiscountPercent, productSale } from "../services/promotions";
 import { ChosenStoreNote } from "./PickupChoice";
 import { ShippingProgress } from "./ShippingProgress";
 
@@ -23,7 +23,9 @@ export function MiniCart({
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item) => item.product);
-  const total = cartTotalCents(catalog, cart.lines, site);
+  const lineTotal = cartLineTotalCents(catalog, cart.lines, site);
+  const bundleDiscount = cartBundleDiscountCents(catalog, site, cart.lines, cart.bundles);
+  const total = cartTotalCents(catalog, cart.lines, site, cart.bundles);
 
   return (
     <div className="minicart-backdrop" onClick={onClose}>
@@ -58,6 +60,16 @@ export function MiniCart({
             </ul>
             <ChosenStoreNote site={site} />
             <ShippingProgress site={site} totalCents={total} />
+            {bundleDiscount > 0 ? (
+              <>
+                <p>
+                  Subtotaal <strong>{formatPrice(lineTotal)}</strong>
+                </p>
+                <p>
+                  Bundelkorting -{bundleDiscountPercent(site)}% <strong>-{formatPrice(bundleDiscount)}</strong>
+                </p>
+              </>
+            ) : null}
             <p>
               Totaal <strong>{formatPrice(total)}</strong>
             </p>

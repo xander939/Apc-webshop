@@ -34,9 +34,9 @@ import type { BundleConfig, Catalog, Category, Product, SiteContent } from "./da
 import { usePickup } from "./pickup/PickupContext";
 import { getAccountAdapter } from "./services/account";
 import { getAlertAdapter } from "./services/alerts";
-import { cartAddOns, cartTotalCents, frequentlyBoughtTogether } from "./services/merchandising";
+import { cartAddOns, cartBundleDiscountCents, cartLineTotalCents, cartTotalCents, frequentlyBoughtTogether } from "./services/merchandising";
 import { formatPickupReady, getPickupNoticeAdapter, productInCategories, storeById } from "./services/pickup";
-import { activeCampaign, activeMonthlyCampaign, bundleProducts, bundleTotalCents, campaignBySlug, campaignProducts, freeShippingLabel, homeDeliveryCents, monthlyCampaignProducts, productSale, salePriceCents } from "./services/promotions";
+import { activeCampaign, activeMonthlyCampaign, bundleDiscountPercent, bundleOffer, bundleProducts, campaignBySlug, campaignProducts, freeShippingLabel, homeDeliveryCents, monthlyCampaignProducts, salePriceCents } from "./services/promotions";
 import { applyPageSeo, seoForLocation } from "./seo";
 
 type Storefront = { catalog: Catalog; site: SiteContent };
@@ -852,7 +852,9 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item): item is { line: (typeof cart.lines)[number]; product: Product } => Boolean(item.product));
-  const total = cartTotalCents(catalog, cart.lines, site);
+  const lineTotal = cartLineTotalCents(catalog, cart.lines, site);
+  const bundleDiscount = cartBundleDiscountCents(catalog, site, cart.lines, cart.bundles);
+  const total = cartTotalCents(catalog, cart.lines, site, cart.bundles);
   const deliveryCents = homeDeliveryCents(site, total);
   const addOns = cartAddOns(
     catalog,
@@ -903,6 +905,16 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
             <ChosenStoreNote site={site} />
             {montageProduct ? <MontageOption site={site} product={montageProduct} /> : null}
             <ShippingProgress site={site} totalCents={total} />
+            {bundleDiscount > 0 ? (
+              <>
+                <p>
+                  Subtotaal <strong>{formatPrice(lineTotal)}</strong>
+                </p>
+                <p>
+                  Bundelkorting -{bundleDiscountPercent(site)}% <strong>-{formatPrice(bundleDiscount)}</strong>
+                </p>
+              </>
+            ) : null}
             <p>
               Totaal <strong>{formatPrice(total)}</strong>
             </p>
@@ -974,7 +986,9 @@ function CheckoutPage({ catalog, site }: Storefront) {
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item) => item.product);
-  const subtotal = lines.reduce((sum, item) => sum + salePriceCents(catalog, site, item.product!) * item.line.quantity, 0);
+  const lineTotal = cartLineTotalCents(catalog, cart.lines, site);
+  const bundleDiscount = cartBundleDiscountCents(catalog, site, cart.lines, cart.bundles);
+  const subtotal = cartTotalCents(catalog, cart.lines, site, cart.bundles);
   const shipping = delivery === "home" ? homeDeliveryCents(site, subtotal) : 0;
   const total = subtotal + shipping;
   const chosenStore = storeById(site, pickup.storeId);
@@ -1089,8 +1103,13 @@ function CheckoutPage({ catalog, site }: Storefront) {
           </>
         ) : null}
         <p>
-          Subtotaal <strong>{formatPrice(subtotal)}</strong> incl. btw
+          Subtotaal <strong>{formatPrice(bundleDiscount > 0 ? lineTotal : subtotal)}</strong> incl. btw
         </p>
+        {bundleDiscount > 0 ? (
+          <p>
+            Bundelkorting -{bundleDiscountPercent(site)}% <strong>-{formatPrice(bundleDiscount)}</strong>
+          </p>
+        ) : null}
         <p>
           Levering <strong>{shipping === 0 ? "Gratis" : formatPrice(shipping)}</strong>
         </p>
@@ -1136,7 +1155,10 @@ function BundlesPage({ catalog, site }: Storefront) {
     <main className="wrap page">
       <p className="eyebrow">Pakketten</p>
       <h1>Maak het in één keer compleet</h1>
-      <p className="lead">Pakketten uit bestaande APC-producten. Een bundelkorting is nog niet ingesteld.</p>
+      <p className="lead">
+        Pakketten uit bestaande APC-producten.
+        {bundleDiscountPercent(site) ? ` Bundelkorting -${bundleDiscountPercent(site)}%.` : ""}
+      </p>
       <BundleGrid catalog={catalog} site={site} bundles={site.bundles} />
     </main>
   );
@@ -1171,8 +1193,9 @@ function BundleGrid({ catalog, site, bundles }: { catalog: Catalog; site: SiteCo
     <div className="bundle-grid">
       {bundles.map((bundle) => {
         const products = bundleProducts(catalog, bundle);
-        const priced = products.map((product) => ({ ...product, priceCents: productSale(catalog, site, product).saleCents }));
-        const total = bundleTotalCents(priced, bundle);
+        const offer = bundleOffer(catalog, site, bundle);
+        const showBundleDiscount =
+          offer.discountPercent != null && offer.beforeCents != null && offer.afterCents != null && offer.afterCents < offer.beforeCents;
         return (
           <article key={bundle.id} className="bundle-card">
             <h3>{bundle.title}</h3>
@@ -1185,12 +1208,24 @@ function BundleGrid({ catalog, site, bundles }: { catalog: Catalog; site: SiteCo
                 </li>
               ))}
             </ul>
-            <p className="price">{formatPrice(total)}</p>
-            <p className="placeholder-note">{bundle.discountNote}</p>
+            {showBundleDiscount ? (
+              <>
+                <p className="price">
+                  <s className="price-was">{formatPrice(offer.beforeCents)}</s>
+                  {formatPrice(offer.afterCents)}
+                </p>
+                <p className="bundle-discount">Bundelkorting -{offer.discountPercent}%</p>
+              </>
+            ) : (
+              <>
+                <p className="price">{formatPrice(offer.afterCents ?? offer.beforeCents)}</p>
+                <p className="placeholder-note">{bundle.discountNote}</p>
+              </>
+            )}
             <button
               className="btn btn-primary"
               type="button"
-              onClick={() => products.forEach((product) => cart.add(product))}
+              onClick={() => cart.addBundle(bundle, products)}
             >
               Pakket in winkelmand
             </button>

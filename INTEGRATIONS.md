@@ -12,9 +12,10 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | `deal` | Monthly deal highlight and countdown end. The countdown is marked as a preview. |
 | `monthlyCampaigns` | The “Actie van de maand” band under the header search, and the matching shop filter chip. The band uses `overrideMonth` when it is set, otherwise the current month. The filter lists products from `categorySlug`, or from `searchQuery` when that category is missing. `discountPercent` on the active campaign is applied to that same product set, rounded to cents. `null` leaves list prices unchanged. `discountsAreExamples` stays in the data as an internal flag and is not shown on the band or campaign pages. The campaign has no countdown. |
 | `campaigns` | Seasonal campaign pages and bundle links. These no longer render a sitewide banner. The active page is the first enabled item whose `startsOn`/`endsOn` includes today, unless `forcedId` is set. |
-| `bundles` | Bundle cards. `discountCents: null` means the shop shows the sum of the real product prices and does not apply a discount. |
+| `bundles` | Bundle cards and the products in each pakket. |
+| `bundleDiscountPercent` | Percent off items added as a bundle, currently `10`. Bundle cards show `Bundelkorting -10%` with the old total struck through. The cart and checkout show that discount on its own line. A campaign discount on the same item does not stack; the higher percent wins. |
 | `merchandising` | “Vaak samen gekocht” rules and cart add-ons under `commerce.cartAddOnMaxCents`. |
-| `commerce` | Free home delivery from `freeShippingFromCents` after discounts, the pickup label, and `standardDeliveryCents` below that threshold. |
+| `commerce` | Free home delivery from `freeShippingFromCents` after campaign and bundle discounts, the pickup label, and `standardDeliveryCents` below that threshold. |
 | `account` / `alerts` | Placeholder copy for account creation, stock alerts, and price alerts. |
 | `loyalty` | Points model only. `visible: false`, so the shop does not show it. |
 | `reviews` | Combined Google score shown as one strip under the home hero. Per-store ratings stay in this block for a later update and are not displayed. `quotes` stays empty until real review texts are added. |

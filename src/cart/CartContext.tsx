@@ -1,69 +1,98 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { CartLine, Product } from "../data/types";
+import type { BundleConfig, CartBundle, CartLine, Product } from "../data/types";
 
 type CartContextValue = {
   lines: CartLine[];
+  bundles: CartBundle[];
   count: number;
   add: (product: Product, quantity?: number) => void;
+  addBundle: (bundle: BundleConfig, products: Product[]) => void;
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
 };
 
+type CartState = {
+  lines: CartLine[];
+  bundles: CartBundle[];
+};
+
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "apc-cart-v1";
 
-function readStored(): CartLine[] {
+function readStored(): CartState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as CartLine[];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!raw) return { lines: [], bundles: [] };
+    const parsed = JSON.parse(raw) as CartLine[] | CartState;
+    if (Array.isArray(parsed)) return { lines: parsed, bundles: [] };
+    return {
+      lines: Array.isArray(parsed.lines) ? parsed.lines : [],
+      bundles: Array.isArray(parsed.bundles) ? parsed.bundles : [],
+    };
   } catch {
-    return [];
+    return { lines: [], bundles: [] };
   }
 }
 
+function addProduct(lines: CartLine[], product: Product, quantity: number): CartLine[] {
+  const existing = lines.find((line) => line.productId === product.id);
+  if (existing) {
+    return lines.map((line) =>
+      line.productId === product.id ? { ...line, quantity: line.quantity + quantity } : line,
+    );
+  }
+  return [...lines, { productId: product.id, slug: product.slug, quantity }];
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>(() => readStored());
+  const [cart, setCart] = useState<CartState>(() => readStored());
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
-  }, [lines]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+  }, [cart]);
 
   const value = useMemo<CartContextValue>(() => {
-    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+    const count = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
     return {
-      lines,
+      lines: cart.lines,
+      bundles: cart.bundles,
       count,
       add(product, quantity = 1) {
-        setLines((current) => {
-          const existing = current.find((line) => line.productId === product.id);
-          if (existing) {
-            return current.map((line) =>
-              line.productId === product.id
-                ? { ...line, quantity: line.quantity + quantity }
-                : line,
-            );
-          }
-          return [...current, { productId: product.id, slug: product.slug, quantity }];
+        setCart((current) => ({ ...current, lines: addProduct(current.lines, product, quantity) }));
+      },
+      addBundle(bundle, products) {
+        setCart((current) => {
+          const lines = products.reduce((next, product) => addProduct(next, product, 1), current.lines);
+          const existing = current.bundles.find((item) => item.bundleId === bundle.id);
+          const bundles = existing
+            ? current.bundles.map((item) =>
+                item.bundleId === bundle.id ? { ...item, quantity: item.quantity + 1 } : item,
+              )
+            : [...current.bundles, { bundleId: bundle.id, quantity: 1 }];
+          return { lines, bundles };
         });
       },
       setQuantity(productId, quantity) {
-        setLines((current) =>
-          quantity <= 0
-            ? current.filter((line) => line.productId !== productId)
-            : current.map((line) => (line.productId === productId ? { ...line, quantity } : line)),
-        );
+        setCart((current) => ({
+          ...current,
+          lines:
+            quantity <= 0
+              ? current.lines.filter((line) => line.productId !== productId)
+              : current.lines.map((line) => (line.productId === productId ? { ...line, quantity } : line)),
+        }));
       },
       remove(productId) {
-        setLines((current) => current.filter((line) => line.productId !== productId));
+        setCart((current) => ({
+          ...current,
+          lines: current.lines.filter((line) => line.productId !== productId),
+        }));
       },
       clear() {
-        setLines([]);
+        setCart({ lines: [], bundles: [] });
       },
     };
-  }, [lines]);
+  }, [cart]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

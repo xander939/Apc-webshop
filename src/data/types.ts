@@ -144,6 +144,8 @@ export type SiteContent = {
   deal: DealConfig;
   monthlyCampaigns: MonthlyCampaignConfig;
   campaigns: CampaignConfig;
+  /** Percent off items that were added as part of a bundle. Null means no bundle discount. */
+  bundleDiscountPercent: number | null;
   bundles: BundleConfig[];
   merchandising: MerchandisingConfig;
   account: AccountConfig;
@@ -402,5 +404,11 @@ export type ReviewsConfig = {
 export type CartLine = {
   productId: string;
   slug: string;
+  quantity: number;
+};
+
+/** A bundle the customer added. The discount applies only while the cart still holds each item. */
+export type CartBundle = {
+  bundleId: string;
   quantity: number;
 };

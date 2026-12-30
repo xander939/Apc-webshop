@@ -50,7 +50,7 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce settings, login and account copy, newsletter and popup settings, the monthly deal countdown, the monthly campaign band, seasonal campaign pages, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The newsletter welcome discount, bundle discount, and deal countdown stay preview settings. Home delivery is free from `commerce.freeShippingFromCents` (currently 5000, €50) after discounts; below that the shop charges `commerce.standardDeliveryCents` (€6.95). A later backend can change both amounts in this same file. See `INTEGRATIONS.md`.
+`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce settings, login and account copy, newsletter and popup settings, the monthly deal countdown, the monthly campaign band, seasonal campaign pages, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The newsletter welcome discount and deal countdown stay preview settings. `bundleDiscountPercent` is the bundle discount, currently `10`. Home delivery is free from `commerce.freeShippingFromCents` (currently 5000, €50) after discounts; below that the shop charges `commerce.standardDeliveryCents` (€6.95). A later backend can change these amounts in this same file. See `INTEGRATIONS.md`.
 
 ### Monthly campaigns
 
@@ -79,7 +79,11 @@ Each item has `id`, `months`, `title`, `description`, `categorySlug`, `searchQue
 | `pickupLabel` | Pickup alternative shown in the cart while the order is under the free-delivery threshold. |
 | `cartAddOnMaxCents` | Cart add-ons stay under this list price. |
 
-The cart and mini-cart show `Nog €X tot gratis levering` until the discounted subtotal reaches the threshold, then `Gratis levering!`.
+The cart and mini-cart show `Nog €X tot gratis levering` until the subtotal after campaign and bundle discounts reaches the threshold, then `Gratis levering!`.
+
+### Bundles
+
+`bundleDiscountPercent` is the percent off items added with a bundle. Bundle cards show `Bundelkorting -10%`, the previous total struck through, and the new total. The cart remembers which bundles were added. The cart and checkout show the bundle discount as its own line. If a bundle item is also in the monthly campaign, the shop applies only the higher percent for that item. Removing a bundle item drops the bundle discount until every item of that bundle is in the cart again.
 
 ### Pickup, rental, montage, SEO
 

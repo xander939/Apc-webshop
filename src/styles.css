@@ -434,6 +434,7 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
 .price span { font-weight: 700; color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
 .price-lg { font-size: 1.8rem; }
 .price-was { color: var(--muted); font-weight: 700; }
+.bundle-discount { margin: 4px 0 0; color: var(--orange-deep); font-weight: 800; }
 .price .discount-badge {
   display: inline-block;
   padding: 1px 6px;

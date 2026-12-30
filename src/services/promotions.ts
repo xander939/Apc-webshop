@@ -162,3 +162,46 @@ export function bundleTotalCents(products: Product[], bundle: BundleConfig): num
   return Math.max(0, sum - bundle.discountCents);
 }
 
+export function bundleDiscountPercent(site: SiteContent): number | null {
+  const percent = site.bundleDiscountPercent;
+  if (percent == null || percent <= 0 || percent >= 100) return null;
+  return percent;
+}
+
+export function priceAfterPercent(listCents: number, percent: number | null): number {
+  if (percent == null || percent <= 0) return listCents;
+  return Math.round((listCents * (100 - percent)) / 100);
+}
+
+/** Higher of the monthly campaign percent and the bundle percent. Discounts do not stack. */
+export function winningDiscountPercent(campaignPercent: number | null, bundlePercent: number | null): number | null {
+  const campaign = campaignPercent ?? 0;
+  const bundle = bundlePercent ?? 0;
+  const winning = Math.max(campaign, bundle);
+  return winning > 0 ? winning : null;
+}
+
+export type BundleOffer = {
+  beforeCents: number | null;
+  afterCents: number | null;
+  discountPercent: number | null;
+};
+
+/** Bundle card totals. `beforeCents` is the sum after campaign prices; `afterCents` applies the higher discount per item. */
+export function bundleOffer(catalog: Catalog, site: SiteContent, bundle: BundleConfig): BundleOffer {
+  const products = bundleProducts(catalog, bundle);
+  const bundlePercent = bundleDiscountPercent(site);
+  if (products.length !== bundle.productSlugs.length || products.some((product) => product.priceCents == null)) {
+    return { beforeCents: null, afterCents: null, discountPercent: bundlePercent };
+  }
+  let beforeCents = 0;
+  let afterCents = 0;
+  for (const product of products) {
+    const listCents = product.priceCents ?? 0;
+    const campaignPercent = productDiscountPercent(catalog, site, product);
+    beforeCents += priceAfterPercent(listCents, campaignPercent);
+    afterCents += priceAfterPercent(listCents, winningDiscountPercent(campaignPercent, bundlePercent));
+  }
+  return { beforeCents, afterCents, discountPercent: bundlePercent };
+}
+
