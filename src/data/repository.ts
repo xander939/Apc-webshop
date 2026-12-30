@@ -107,6 +107,24 @@ export function categoryTrail(catalog: Catalog, slug: string): Category[] {
   return trail;
 }
 
+/** Lifestyle render for a homepage category tile, including products in child categories. */
+export function categoryCardImage(catalog: Catalog, slug: string): string | null {
+  const seen = new Set<string>();
+  const queue = [slug];
+  while (queue.length > 0) {
+    const current = queue.shift();
+    if (!current || seen.has(current)) continue;
+    seen.add(current);
+    const category = getCategory(catalog, current);
+    if (!category) continue;
+    for (const product of productsForCategory(catalog, current)) {
+      if (product.renderImage) return product.renderThumb ?? product.renderImage;
+    }
+    queue.push(...category.childSlugs);
+  }
+  return getCategory(catalog, slug)?.image ?? null;
+}
+
 export function productsForCategory(catalog: Catalog, slug: string): Product[] {
   const category = getCategory(catalog, slug);
   if (!category) return [];

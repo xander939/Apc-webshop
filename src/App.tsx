@@ -13,6 +13,7 @@ import { ReviewsStrip } from "./components/Reviews";
 import { ShippingProgress } from "./components/ShippingProgress";
 import { SitePhoto } from "./components/SitePhoto";
 import {
+  categoryCardImage,
   categoryTrail,
   childCategories,
   formatPrice,
@@ -22,6 +23,7 @@ import {
   loadSite,
   productCardImage,
   productGallery,
+  productImage,
   productsForCategory,
   rootCategories,
   searchProducts,
@@ -283,6 +285,8 @@ function Home({ catalog, site }: Storefront) {
   const featuredSlugs = new Set(site.home.featuredCategories.map((item) => item.slug));
   const otherRoots = roots.filter((category) => !featuredSlugs.has(category.slug));
   const deal = site.highlights.find((item) => item.id === site.deal.highlightId) ?? site.highlights[0];
+  const dealProduct = deal?.href.startsWith("/shop/") ? getProduct(catalog, deal.href.slice("/shop/".length)) : undefined;
+  const dealImage = dealProduct ? productImage(dealProduct) ?? deal?.image : deal?.image;
 
   function onHeroSearch(event: FormEvent) {
     event.preventDefault();
@@ -355,10 +359,11 @@ function Home({ catalog, site }: Storefront) {
           {site.home.featuredCategories.map((item) => {
             const category = getCategory(catalog, item.slug);
             if (!category) return null;
+            const image = categoryCardImage(catalog, category.slug);
             return (
               <Link key={item.slug} to={`/shop/${category.slug}`} className="cat-card cat-card-lg">
                 <div className="cat-media">
-                  {category.image ? <img src={category.image} alt={item.label} /> : <span>{item.label.slice(0, 1)}</span>}
+                  {image ? <img src={image} alt={item.label} /> : <span>{item.label.slice(0, 1)}</span>}
                 </div>
                 <strong>{item.label}</strong>
                 {item.label !== category.name ? <span>{category.name}</span> : null}
@@ -368,14 +373,17 @@ function Home({ catalog, site }: Storefront) {
         </div>
         {otherRoots.length > 0 ? (
           <div className="cat-grid cat-grid-more">
-            {otherRoots.map((category) => (
-              <Link key={category.slug} to={`/shop/${category.slug}`} className="cat-card">
-                <div className="cat-media">
-                  {category.image ? <img src={category.image} alt={category.name} /> : <span>{category.name.slice(0, 1)}</span>}
-                </div>
-                <strong>{category.name}</strong>
-              </Link>
-            ))}
+            {otherRoots.map((category) => {
+              const image = categoryCardImage(catalog, category.slug);
+              return (
+                <Link key={category.slug} to={`/shop/${category.slug}`} className="cat-card">
+                  <div className="cat-media">
+                    {image ? <img src={image} alt={category.name} /> : <span>{category.name.slice(0, 1)}</span>}
+                  </div>
+                  <strong>{category.name}</strong>
+                </Link>
+              );
+            })}
           </div>
         ) : null}
       </section>
@@ -383,7 +391,7 @@ function Home({ catalog, site }: Storefront) {
       {deal ? (
         <section className="wrap section" id="actie">
           <div className="deal">
-            {deal.image ? <img src={deal.image} alt={deal.title} /> : null}
+            {dealImage ? <img src={dealImage} alt={deal.title} /> : null}
             <div>
               <p className="eyebrow">{site.home.dealTitle}</p>
               <h2>{deal.title}</h2>
@@ -1109,6 +1117,7 @@ function CampaignPage({ catalog, site }: Storefront) {
   if (!campaign) return <TextPage title="Campagne niet gevonden" text="Deze campagne staat niet in de configuratie." />;
   const products = campaignProducts(catalog, campaign);
   const active = activeCampaign(site)?.id === campaign.id;
+  const campaignImage = products[0] ? productImage(products[0]) ?? campaign.image : campaign.image;
   return (
     <main className="wrap page">
       <p className="eyebrow">{campaign.season}</p>
@@ -1118,7 +1127,7 @@ function CampaignPage({ catalog, site }: Storefront) {
         {campaign.startsOn} tot {campaign.endsOn}
         {active ? " · nu actief" : ""}
       </p>
-      {campaign.image ? <img className="campaign-hero" src={campaign.image} alt={campaign.title} /> : null}
+      {campaignImage ? <img className="campaign-hero" src={campaignImage} alt={campaign.title} /> : null}
       <NewsletterForm site={site} source="campaign" buttonLabel={site.newsletter.dealSignupButton} />
       <ProductBrowser products={products} />
     </main>
