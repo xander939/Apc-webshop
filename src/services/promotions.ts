@@ -1,11 +1,30 @@
-import type { BundleConfig, Campaign, Catalog, Product, SiteContent } from "../data/types";
+import type { BundleConfig, Campaign, Catalog, MonthlyCampaign, Product, SiteContent } from "../data/types";
 import { getCategory, getProduct } from "../data/repository";
 
 /**
  * Promotions are read from site.json today.
  * TODO: when integrations.promotions.source is "api", load campaigns, the monthly deal,
- * and bundles from the future admin/API and keep these helpers as the only read path.
+ * the monthly campaign band, and bundles from the future admin/API and keep these helpers
+ * as the only read path.
  */
+
+export function activeMonthlyCampaign(site: SiteContent, now = new Date()): MonthlyCampaign | null {
+  // TODO: when site.integrations.promotions.source is "api", select the monthly campaign from /api/promotions.
+  const config = site.monthlyCampaigns;
+  if (!config?.items?.length) return null;
+  const override = config.overrideMonth;
+  const month = override != null && override >= 1 && override <= 12 ? override : now.getMonth() + 1;
+  return config.items.find((campaign) => campaign.enabled && campaign.months.includes(month)) ?? null;
+}
+
+export function monthlyCampaignHref(catalog: Catalog, campaign: MonthlyCampaign): string {
+  if (campaign.categorySlug && getCategory(catalog, campaign.categorySlug)) {
+    return `/shop/${campaign.categorySlug}`;
+  }
+  const query = campaign.searchQuery?.trim();
+  if (query) return `/zoeken?q=${encodeURIComponent(query)}`;
+  return "/shop";
+}
 
 export function activeCampaign(site: SiteContent, now = new Date()): Campaign | null {
   // TODO: when site.integrations.promotions.source is "api", select the campaign from /api/promotions.

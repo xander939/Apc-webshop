@@ -138,6 +138,7 @@ export type SiteContent = {
   };
   newsletter: NewsletterConfig;
   deal: DealConfig;
+  monthlyCampaigns: MonthlyCampaignConfig;
   campaigns: CampaignConfig;
   bundles: BundleConfig[];
   merchandising: MerchandisingConfig;
@@ -189,6 +190,34 @@ export type DealConfig = {
   endsAt: string | null;
   countdownPreview: boolean;
   countdownNote: string;
+};
+
+export type MonthlyCampaign = {
+  id: string;
+  /** Calendar months this campaign covers, 1–12. July and August can share one item. */
+  months: number[];
+  title: string;
+  /** One-line description of the action. */
+  description: string;
+  /** Closest catalog category. Null when the shop should fall back to search. */
+  categorySlug: string | null;
+  /** Used when `categorySlug` is missing or not in the catalog. */
+  searchQuery: string | null;
+  enabled: boolean;
+};
+
+export type MonthlyCampaignConfig = {
+  label: string;
+  ctaLabel: string;
+  /** Shown because the listed discounts are preview examples, not confirmed shop rules. */
+  exampleNote: string;
+  discountsAreExamples: boolean;
+  /**
+   * When set to 1–12, the band shows that month instead of the current month.
+   * Null follows the visitor's calendar month.
+   */
+  overrideMonth: number | null;
+  items: MonthlyCampaign[];
 };
 
 export type Campaign = {

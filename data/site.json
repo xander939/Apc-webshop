@@ -281,6 +281,114 @@
     "countdownPreview": true,
     "countdownNote": "Preview-aftelling. De einddatum is instelbaar en nog geen bevestigde actieperiode."
   },
+  "monthlyCampaigns": {
+    "label": "Actie van de maand",
+    "ctaLabel": "Bekijk de actie",
+    "exampleNote": "Voorbeeldkorting",
+    "discountsAreExamples": true,
+    "overrideMonth": 1,
+    "items": [
+      {
+        "id": "winterklaar",
+        "months": [1],
+        "title": "Winterklaar",
+        "description": "15% op sneeuwkettingen, ijskrabbers en antivries",
+        "categorySlug": null,
+        "searchQuery": "sneeuwkettingen",
+        "enabled": true
+      },
+      {
+        "id": "batterijmaand",
+        "months": [2],
+        "title": "Batterijmaand",
+        "description": "Gratis batterijtest in de winkel en korting op batterijen en starthulp",
+        "categorySlug": "batterijen--toebehoren",
+        "searchQuery": "batterij",
+        "enabled": true
+      },
+      {
+        "id": "voorjaarspoets",
+        "months": [3],
+        "title": "Voorjaarspoets",
+        "description": "3 halen, 2 betalen op poets- en onderhoudsproducten",
+        "categorySlug": "car-cleaning",
+        "searchQuery": "poetsen",
+        "enabled": true
+      },
+      {
+        "id": "fietsseizoen",
+        "months": [4],
+        "title": "Fietsseizoen",
+        "description": "Gratis montage bij aankoop van een fietsdrager",
+        "categorySlug": "fietsdragers-trekhaak",
+        "searchQuery": "fietsdrager",
+        "enabled": true
+      },
+      {
+        "id": "klaar-voor-de-reis",
+        "months": [5],
+        "title": "Klaar voor de reis",
+        "description": "10% op dakkoffers en dakdragers",
+        "categorySlug": "dakkoffers",
+        "searchQuery": "dakkoffer",
+        "enabled": true
+      },
+      {
+        "id": "zomerfit",
+        "months": [6],
+        "title": "Zomerfit",
+        "description": "Gratis lichtcontrole en korting op ruitenwissers",
+        "categorySlug": null,
+        "searchQuery": "ruitenwissers",
+        "enabled": true
+      },
+      {
+        "id": "vakantiecheck",
+        "months": [7, 8],
+        "title": "Vakantiecheck",
+        "description": "10% op dakkoffers, fietsdragers en reisaccessoires",
+        "categorySlug": "thule-dragers-en-dakkoffers",
+        "searchQuery": "dakkoffer",
+        "enabled": true
+      },
+      {
+        "id": "terug-naar-school",
+        "months": [9],
+        "title": "Terug naar school",
+        "description": "Korting op organisers, telefoonhouders en kinderzitjes",
+        "categorySlug": "interieur",
+        "searchQuery": "telefoonhouder",
+        "enabled": true
+      },
+      {
+        "id": "lichtmaand",
+        "months": [10],
+        "title": "Lichtmaand",
+        "description": "Korting op lampen en gratis lampwissel in de winkel",
+        "categorySlug": null,
+        "searchQuery": "lampen",
+        "enabled": true
+      },
+      {
+        "id": "winterpakket",
+        "months": [11],
+        "title": "Winterpakket",
+        "description": "Vaste bundelprijs ruitenvloeistof + krabber + starthulp",
+        "categorySlug": "boosters",
+        "searchQuery": "starthulp",
+        "enabled": true
+      },
+      {
+        "id": "cadeaumaand",
+        "months": [12],
+        "title": "Cadeaumaand",
+        "description": "Koop een cadeaubon van €50 en krijg er €5 bij",
+        "categorySlug": null,
+        "searchQuery": "cadeaubon",
+        "enabled": true
+      }
+    ]
+  },
   "campaigns": {
     "forcedId": null,
     "items": [

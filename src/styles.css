@@ -131,6 +131,81 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   color: white;
   font-size: 0.8rem;
 }
+.month-band {
+  background: #1f2a5a;
+  color: #fff8f2;
+  border-top: 3px solid #e8722a;
+}
+.month-band-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+.month-band-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+}
+.month-band-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.month-band-label {
+  flex: none;
+  color: #e8722a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.month-band-title {
+  flex: none;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+.month-band-desc {
+  min-width: 0;
+  color: #f4e6d8;
+  font-size: 0.95rem;
+}
+.month-band-more { display: none; }
+.month-band-note {
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid rgba(232, 114, 42, 0.7);
+  border-radius: 999px;
+  color: #ffd2b8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex: none;
+}
+.month-band-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #e8722a;
+  color: white;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.month-band-cta:hover { background: #d4621d; }
 .cat-nav { padding-bottom: 6px; }
 .cat-nav-inner { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0 12px; }
 .cat-nav a {
@@ -705,6 +780,46 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   .cat-nav-inner { flex-direction: column; flex-wrap: nowrap; overflow: visible; align-items: stretch; }
   .cat-nav a { border-radius: 14px; }
   .topbar-inner { flex-direction: column; gap: 2px; }
+  .month-band-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .month-band-toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    cursor: pointer;
+  }
+  .month-band-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .month-band-label { font-size: 0.66rem; }
+  .month-band-more {
+    display: inline;
+    color: #ffb088;
+    font-size: 0.72rem;
+    font-weight: 800;
+    align-self: center;
+  }
+  .month-band-title { font-size: 0.95rem; }
+  .month-band-desc {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.84rem;
+  }
+  .month-band.open .month-band-desc { white-space: normal; }
+  .month-band-note { display: none; }
+  .month-band.open .month-band-note { display: inline-flex; grid-column: 1 / -1; justify-self: start; }
+  .month-band-cta { min-height: 34px; padding: 0 12px; font-size: 0.86rem; }
   .logo-link img { width: 112px; }
   .wrap { width: min(1160px, calc(100% - 28px)); }
 }

@@ -50,7 +50,22 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, seasonal campaigns, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, and deal countdown are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
+`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, the monthly campaign band, seasonal campaign pages, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, deal countdown, and monthly campaign discounts are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
+
+### Monthly campaigns
+
+`monthlyCampaigns` drives the full-width “Actie van de maand” band under the header search on every page. A later admin edits this same block. The shop reads it through `src/services/promotions.ts`.
+
+| Field | Meaning |
+| --- | --- |
+| `label` | Band label, `Actie van de maand` |
+| `ctaLabel` | Button text on the band |
+| `exampleNote` | Note shown while discounts are examples |
+| `discountsAreExamples` | When `true`, the band shows `exampleNote` |
+| `overrideMonth` | `1`–`12` forces that month. `null` uses the current calendar month. The preview site sets `1` so January is shown. |
+| `items` | One campaign per month. July and August share one item with `months: [7, 8]`. |
+
+Each item has `id`, `months`, `title`, `description`, `categorySlug`, `searchQuery`, and `enabled`. The call to action opens `/shop/:categorySlug` when that category exists in `data/catalog.json`. Otherwise it opens `/zoeken?q=` with `searchQuery`.
 
 ### Pickup, rental, montage, SEO
 

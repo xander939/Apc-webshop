@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useCart } from "./cart/CartContext";
 import { AppointmentFlow } from "./components/AppointmentFlow";
-import { CampaignBanner } from "./components/CampaignBanner";
+import { MonthlyCampaignBand } from "./components/MonthlyCampaignBand";
 import { ChosenStoreNote, PickupChoice } from "./components/PickupChoice";
 import { Countdown } from "./components/Countdown";
 import { MiniCart } from "./components/MiniCart";
@@ -93,7 +93,6 @@ export default function App() {
       <DocumentMeta catalog={data.catalog} site={data.site} />
       <ScrollTop />
       <Header catalog={data.catalog} site={data.site} />
-      <SiteCampaignBanner site={data.site} />
       <Routes>
         <Route path="/" element={<Home catalog={data.catalog} site={data.site} />} />
         <Route path="/shop" element={<ShopPage catalog={data.catalog} site={data.site} />} />
@@ -130,19 +129,6 @@ export default function App() {
       <Footer site={data.site} />
       <NewsletterPopup site={data.site} />
     </>
-  );
-}
-
-function SiteCampaignBanner({ site }: { site: SiteContent }) {
-  const location = useLocation();
-  const campaign = activeCampaign(site);
-  if (!campaign || location.pathname === "/" || location.pathname.startsWith("/afrekenen") || location.pathname.startsWith("/campagne/")) {
-    return null;
-  }
-  return (
-    <div className="wrap">
-      <CampaignBanner campaign={campaign} slim />
-    </div>
   );
 }
 
@@ -208,6 +194,7 @@ function Header({ catalog, site }: Storefront) {
           <span className="cart-count">{cart.count}</span>
         </button>
       </div>
+      <MonthlyCampaignBand catalog={catalog} site={site} />
       <MiniCart catalog={catalog} site={site} open={cartOpen} onClose={() => setCartOpen(false)} />
       <nav className={`cat-nav ${menuOpen ? "open" : ""}`} aria-label="Categorieën">
         <div className="wrap cat-nav-inner">
@@ -298,7 +285,6 @@ function Home({ catalog, site }: Storefront) {
   const featuredSlugs = new Set(site.home.featuredCategories.map((item) => item.slug));
   const otherRoots = roots.filter((category) => !featuredSlugs.has(category.slug));
   const deal = site.highlights.find((item) => item.id === site.deal.highlightId) ?? site.highlights[0];
-  const campaign = activeCampaign(site);
 
   function onHeroSearch(event: FormEvent) {
     event.preventDefault();
@@ -352,12 +338,6 @@ function Home({ catalog, site }: Storefront) {
       </section>
 
       <ReviewsStrip site={site} />
-
-      {campaign ? (
-        <section className="wrap section">
-          <CampaignBanner campaign={campaign} />
-        </section>
-      ) : null}
 
       <section className="wrap usp-bar" aria-label="Waarom APC">
         {site.home.usps.map((item) => (

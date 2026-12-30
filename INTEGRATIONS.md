@@ -10,7 +10,8 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | --- | --- |
 | `newsletter` | Home, footer, popup, and deal signup copy. `welcomeDiscountCents: null` means no amount is shown. |
 | `deal` | Monthly deal highlight and countdown end. The countdown is marked as a preview. |
-| `campaigns` | Seasonal campaigns. The active one is the first enabled item whose `startsOn`/`endsOn` includes today, unless `forcedId` is set. |
+| `monthlyCampaigns` | The “Actie van de maand” band under the header search. The band uses `overrideMonth` when it is set, otherwise the current month. Discounts stay marked as examples while `discountsAreExamples` is true. |
+| `campaigns` | Seasonal campaign pages and bundle links. These no longer render a sitewide banner. The active page is the first enabled item whose `startsOn`/`endsOn` includes today, unless `forcedId` is set. |
 | `bundles` | Bundle cards. `discountCents: null` means the shop shows the sum of the real product prices and does not apply a discount. |
 | `merchandising` | “Vaak samen gekocht” rules and cart add-ons under `commerce.cartAddOnMaxCents`. |
 | `commerce` | Free-shipping preview threshold, pickup label, and the migrated home-delivery price. |
@@ -30,7 +31,7 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | `NewsletterAdapter.subscribe` | `src/services/newsletter.ts` | Mailchimp or Brevo. Set `integrations.newsletter.provider` and keep the API key on a server. |
 | `AlertAdapter.subscribe` | `src/services/alerts.ts` | Stock and price alerts API. The catalog has no stock field yet, so the shop does not claim a product is unavailable. |
 | `AccountAdapter.createFromCheckout` | `src/services/account.ts` | Account and orders backend, for the checkout checkbox and `/account`. |
-| Campaign, deal, and bundle helpers | `src/services/promotions.ts` | Future admin/API when `integrations.promotions.source` becomes `api`. |
+| Campaign, monthly band, deal, and bundle helpers | `src/services/promotions.ts` | Future admin/API when `integrations.promotions.source` becomes `api`. The monthly band already reads only `site.monthlyCampaigns`. |
 | Cart rules | `src/services/merchandising.ts` | Same rules, later edited in the admin. |
 | `loadReviews` | `src/services/reviews.ts` | Google Places API. Set `integrations.reviews.provider` to `google-places` and fetch ratings on the server. The shop already reads `site.reviews`. |
 | `getPickupNoticeAdapter` | `src/services/pickup.ts` | `POST /api/notifications/pickup-ready` for the “klaar om af te halen” e-mail and SMS. Set `integrations.pickupNotice.provider` to `api`. |
