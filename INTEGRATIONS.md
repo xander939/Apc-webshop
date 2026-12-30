@@ -16,7 +16,8 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | `commerce` | Free-shipping preview threshold, pickup label, and the migrated home-delivery price. |
 | `account` / `alerts` | Placeholder copy for account creation, stock alerts, and price alerts. |
 | `loyalty` | Points model only. `visible: false`, so the shop does not show it. |
-| `integrations` | Which adapter to use. Today every provider is `preview`. |
+| `reviews` | Combined Google score shown in the shop. Per-store ratings stay in this block for a later update and are not displayed. `quotes` stays empty until real review texts are added. |
+| `integrations` | Which adapter to use. Today every provider is `preview` or `site-json`. |
 
 ## Adapters
 
@@ -27,6 +28,7 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | `AccountAdapter.createFromCheckout` | `src/services/account.ts` | Account and orders backend, for the checkout checkbox and `/account`. |
 | Campaign, deal, and bundle helpers | `src/services/promotions.ts` | Future admin/API when `integrations.promotions.source` becomes `api`. |
 | Cart rules | `src/services/merchandising.ts` | Same rules, later edited in the admin. |
+| `loadReviews` | `src/services/reviews.ts` | Google Places API. Set `integrations.reviews.provider` to `google-places` and fetch ratings on the server. The shop already reads `site.reviews`. |
 
 Preview submissions are stored in `localStorage` under `apc-preview-inbox-v1`. The newsletter popup remembers a visitor in `apc-newsletter-popup-v1` and does not open on checkout.
 

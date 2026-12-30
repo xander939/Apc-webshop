@@ -6,6 +6,7 @@ import { Countdown } from "./components/Countdown";
 import { MiniCart } from "./components/MiniCart";
 import { NewsletterForm, welcomeOfferText } from "./components/NewsletterForm";
 import { NewsletterPopup } from "./components/NewsletterPopup";
+import { RatingBadge, ReviewsSection } from "./components/Reviews";
 import { ShippingProgress } from "./components/ShippingProgress";
 import {
   categoryTrail,
@@ -297,6 +298,7 @@ function Home({ catalog, site }: Storefront) {
         <div className="wrap hero-shell">
           <div className="hero-copy">
             <p className="hero-tagline">{site.brand.tagline}</p>
+            <RatingBadge site={site} />
             <h1>{site.brand.slogan}</h1>
             <p className="subslogan">{site.brand.subslogan}</p>
             <p className="lead">{site.copy.homeWelcome}</p>
@@ -343,6 +345,8 @@ function Home({ catalog, site }: Storefront) {
           </Link>
         ))}
       </section>
+
+      <ReviewsSection site={site} />
 
       <section className="wrap section">
         <div className="section-head">

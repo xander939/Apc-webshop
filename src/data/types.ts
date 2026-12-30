@@ -128,6 +128,7 @@ export type SiteContent = {
   account: AccountConfig;
   alerts: AlertConfig;
   loyalty: LoyaltyConfig;
+  reviews: ReviewsConfig;
   integrations: IntegrationConfig;
   pages: Record<string, string>;
   media: Record<string, string>;
@@ -242,6 +243,35 @@ export type IntegrationConfig = {
   accounts: { provider: "preview" | "api" };
   promotions: { source: "site-json" | "api" };
   orders: { provider: "preview" | "api" };
+  reviews: { provider: "site-json" | "google-places" };
+};
+
+export type StoreReview = {
+  storeId: string;
+  rating: number;
+  reviewCount: number;
+  mapsQuery: string;
+};
+
+/** Real Google quotes only. Leave text null until a genuine review is added. */
+export type ReviewQuote = {
+  storeId: string | null;
+  author: string | null;
+  text: string | null;
+};
+
+export type ReviewsConfig = {
+  lookedUpOn: string;
+  sourceLabel: string;
+  combinedRating: number;
+  combinedCount: number;
+  summary: string;
+  googleLinkLabel: string;
+  mapsQuery: string;
+  quotePlaceholder: string;
+  /** Kept for a later update. The shop does not show per-store scores. */
+  stores: StoreReview[];
+  quotes: ReviewQuote[];
 };
 
 export type CartLine = {

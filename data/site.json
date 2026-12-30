@@ -455,6 +455,23 @@
     "pointsPerEuro": null,
     "redemptionNote": "Plaatshouder. Punten zijn nog niet zichtbaar en er is nog geen spaarbedrag ingesteld."
   },
+  "reviews": {
+    "lookedUpOn": "2026-12-30",
+    "sourceLabel": "Google-reviews",
+    "combinedRating": 4.3,
+    "combinedCount": 531,
+    "summary": "op basis van 531 Google-reviews",
+    "googleLinkLabel": "Bekijk onze reviews op Google",
+    "mapsQuery": "APC Autoparts Center",
+    "quotePlaceholder": "Plaatshouder voor een echte Google-review. Hier staat nog geen citaat.",
+    "stores": [
+      { "storeId": "kontich", "rating": 4.4, "reviewCount": 257, "mapsQuery": "APC Kontich" },
+      { "storeId": "willebroek", "rating": 4.2, "reviewCount": 225, "mapsQuery": "APC Willebroek" },
+      { "storeId": "niel", "rating": 4.2, "reviewCount": 38, "mapsQuery": "APC Niel" },
+      { "storeId": "kampenhout", "rating": 3.6, "reviewCount": 11, "mapsQuery": "APC Kampenhout" }
+    ],
+    "quotes": []
+  },
   "integrations": {
     "newsletter": {
       "provider": "preview",
@@ -471,6 +488,9 @@
     },
     "orders": {
       "provider": "preview"
+    },
+    "reviews": {
+      "provider": "site-json"
     }
   }
 }

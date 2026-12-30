@@ -715,6 +715,7 @@ def main():
             "account",
             "alerts",
             "loyalty",
+            "reviews",
             "integrations",
         ):
             if key in previous:
