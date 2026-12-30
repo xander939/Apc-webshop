@@ -15,32 +15,24 @@ export function Stars({ rating, label }: { rating: number; label: string }) {
   );
 }
 
-export function RatingBadge({ site }: { site: SiteContent }) {
+export function ReviewsStrip({ site }: { site: SiteContent }) {
   const reviews = loadReviews(site);
+  const score = `${formatRating(reviews.combinedRating)} / 5`;
   return (
-    <a className="rating-badge" href="#reviews">
+    <p className="reviews-strip wrap">
       <Stars rating={reviews.combinedRating} label={`${formatRating(reviews.combinedRating)} van 5 sterren`} />
-      <strong>{formatRating(reviews.combinedRating)} / 5</strong>
-      <span>
-        {formatReviewCount(reviews.combinedCount)} {reviews.sourceLabel}
+      <strong>{score}</strong>
+      <span className="reviews-sep" aria-hidden="true">
+        ·
       </span>
-    </a>
-  );
-}
-
-export function ReviewsSection({ site }: { site: SiteContent }) {
-  const reviews = loadReviews(site);
-  return (
-    <section className="wrap section reviews" id="reviews">
-      <p className="eyebrow">Google-reviews</p>
-      <p className="reviews-big">
-        {formatRating(reviews.combinedRating)} <span>/ 5</span>
-      </p>
-      <Stars rating={reviews.combinedRating} label={`${formatRating(reviews.combinedRating)} van 5 sterren`} />
-      <p className="reviews-summary">{reviews.summary}</p>
-      <a className="reviews-link" href={googleMapsSearchUrl(reviews.mapsQuery)} target="_blank" rel="noreferrer">
+      <span className="reviews-full">{reviews.summary}</span>
+      <span className="reviews-short">{formatReviewCount(reviews.combinedCount)} reviews</span>
+      <span className="reviews-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href={googleMapsSearchUrl(reviews.mapsQuery)} target="_blank" rel="noreferrer">
         {reviews.googleLinkLabel}
       </a>
-    </section>
+    </p>
   );
 }

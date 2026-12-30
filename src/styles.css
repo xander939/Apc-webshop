@@ -168,6 +168,10 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   box-shadow: var(--shadow);
 }
 .hero-copy { padding: 12px 8px 12px 10px; }
+.hero-copy h1 {
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem);
+  white-space: nowrap;
+}
 .hero-tagline {
   margin: 0 0 10px;
   color: var(--orange-deep);
@@ -259,19 +263,6 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
 }
 .usp strong { font-size: 1.05rem; }
 .usp span { color: #ffe8d8; font-size: 0.94rem; }
-.rating-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--line);
-  color: var(--navy);
-  font-size: 0.92rem;
-}
-.rating-badge span:last-child { color: var(--muted); font-weight: 700; }
 .stars {
   position: relative;
   display: inline-block;
@@ -287,27 +278,24 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   color: var(--orange);
   white-space: nowrap;
 }
-.reviews {
-  display: grid;
-  justify-items: start;
+.reviews-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: var(--paper);
+  margin: 12px auto 0;
+  padding: 8px 14px;
   border: 1px solid var(--line);
-  border-radius: 28px;
-  padding: 24px;
-  box-shadow: var(--shadow);
-}
-.reviews-big {
-  margin: 0;
+  border-radius: 999px;
+  background: var(--paper);
   color: var(--navy);
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
-  font-weight: 800;
-  line-height: 1;
+  font-size: 0.95rem;
+  white-space: nowrap;
 }
-.reviews-big span { font-size: 1.3rem; color: var(--muted); }
-.reviews .stars { font-size: 1.45rem; }
-.reviews-summary { margin: 0; color: var(--muted); }
-.reviews-link { font-weight: 800; color: var(--orange-deep); }
+.reviews-strip strong { font-weight: 800; }
+.reviews-strip .reviews-full, .reviews-strip .reviews-short { color: var(--muted); }
+.reviews-strip a { font-weight: 800; color: var(--orange-deep); }
+.reviews-short { display: none; }
 .promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px auto 6px; }
 .promise {
   background: var(--paper);
@@ -641,6 +629,9 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   .cart-link { order: 4; }
   .search { grid-column: 1 / -1; order: 5; }
   .usp-bar, .deal, .cat-grid, .cat-grid-more, .bundle-grid, .campaign-banner, .footer-newsletter, .alert-form { grid-template-columns: 1fr; }
+  .reviews-strip { gap: 6px; padding: 8px 10px; font-size: 0.82rem; }
+  .reviews-full { display: none; }
+  .reviews-short { display: inline; }
   .campaign-banner div { padding: 0 16px 16px; }
   .hero-search { flex-direction: column; border-radius: 22px; }
   .deal div { padding: 0 18px 18px; }

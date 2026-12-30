@@ -16,7 +16,7 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | `commerce` | Free-shipping preview threshold, pickup label, and the migrated home-delivery price. |
 | `account` / `alerts` | Placeholder copy for account creation, stock alerts, and price alerts. |
 | `loyalty` | Points model only. `visible: false`, so the shop does not show it. |
-| `reviews` | Combined Google score shown in the shop. Per-store ratings stay in this block for a later update and are not displayed. `quotes` stays empty until real review texts are added. |
+| `reviews` | Combined Google score shown as one strip under the home hero. Per-store ratings stay in this block for a later update and are not displayed. `quotes` stays empty until real review texts are added. |
 | `integrations` | Which adapter to use. Today every provider is `preview` or `site-json`. |
 
 ## Adapters
