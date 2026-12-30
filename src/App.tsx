@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useCart } from "./cart/CartContext";
+import { CampaignBanner } from "./components/CampaignBanner";
+import { Countdown } from "./components/Countdown";
+import { MiniCart } from "./components/MiniCart";
+import { NewsletterForm, welcomeOfferText } from "./components/NewsletterForm";
+import { NewsletterPopup } from "./components/NewsletterPopup";
+import { ShippingProgress } from "./components/ShippingProgress";
 import {
   categoryTrail,
   childCategories,
@@ -15,7 +21,11 @@ import {
   searchProducts,
   shopProducts,
 } from "./data/repository";
-import type { Catalog, Category, Product, SiteContent } from "./data/types";
+import type { BundleConfig, Catalog, Category, Product, SiteContent } from "./data/types";
+import { getAccountAdapter } from "./services/account";
+import { getAlertAdapter } from "./services/alerts";
+import { cartAddOns, cartTotalCents, frequentlyBoughtTogether } from "./services/merchandising";
+import { activeCampaign, bundleProducts, bundleTotalCents, campaignBySlug, campaignProducts } from "./services/promotions";
 
 type Storefront = { catalog: Catalog; site: SiteContent };
 
@@ -33,8 +43,12 @@ function useStorefront() {
 function ScrollTop() {
   const location = useLocation();
   useEffect(() => {
+    if (location.hash) {
+      document.querySelector(location.hash)?.scrollIntoView();
+      return;
+    }
     window.scrollTo(0, 0);
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, location.hash]);
   return null;
 }
 
@@ -60,13 +74,17 @@ export default function App() {
     <>
       <ScrollTop />
       <Header catalog={data.catalog} site={data.site} />
+      <SiteCampaignBanner site={data.site} />
       <Routes>
         <Route path="/" element={<Home catalog={data.catalog} site={data.site} />} />
         <Route path="/shop" element={<ShopPage catalog={data.catalog} site={data.site} />} />
-        <Route path="/shop/:slug" element={<ShopSlug catalog={data.catalog} />} />
+        <Route path="/shop/:slug" element={<ShopSlug catalog={data.catalog} site={data.site} />} />
         <Route path="/zoeken" element={<SearchPage catalog={data.catalog} />} />
         <Route path="/winkelmandje" element={<CartPage catalog={data.catalog} site={data.site} />} />
         <Route path="/login" element={<LoginPage site={data.site} />} />
+        <Route path="/account" element={<AccountPage site={data.site} />} />
+        <Route path="/pakketten" element={<BundlesPage catalog={data.catalog} site={data.site} />} />
+        <Route path="/campagne/:slug" element={<CampaignPage catalog={data.catalog} site={data.site} />} />
         <Route path="/afrekenen" element={<CheckoutPage catalog={data.catalog} site={data.site} />} />
         <Route path="/contact" element={<ContactPage site={data.site} />} />
         <Route path="/over-ons" element={<TextPage title="Over APC" text={data.site.pages.about} />} />
@@ -79,7 +97,21 @@ export default function App() {
         <Route path="*" element={<TextPage title="Pagina niet gevonden" text="Deze pagina bestaat niet. Ga terug naar de shop." />} />
       </Routes>
       <Footer site={data.site} />
+      <NewsletterPopup site={data.site} />
     </>
+  );
+}
+
+function SiteCampaignBanner({ site }: { site: SiteContent }) {
+  const location = useLocation();
+  const campaign = activeCampaign(site);
+  if (!campaign || location.pathname === "/" || location.pathname.startsWith("/afrekenen") || location.pathname.startsWith("/campagne/")) {
+    return null;
+  }
+  return (
+    <div className="wrap">
+      <CampaignBanner campaign={campaign} slim />
+    </div>
   );
 }
 
@@ -88,6 +120,7 @@ function Header({ catalog, site }: Storefront) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const roots = rootCategories(catalog);
 
   function onSearch(event: FormEvent) {
@@ -137,15 +170,23 @@ function Header({ catalog, site }: Storefront) {
         <Link to="/login" className="login-link">
           {site.copy.loginLabel}
         </Link>
-        <Link to="/winkelmandje" className="cart-link">
+        <button className="cart-link" type="button" onClick={() => setCartOpen(true)}>
           Winkelmand
           <span className="cart-count">{cart.count}</span>
-        </Link>
+        </button>
       </div>
+      <MiniCart catalog={catalog} site={site} open={cartOpen} onClose={() => setCartOpen(false)} />
       <nav className={`cat-nav ${menuOpen ? "open" : ""}`} aria-label="Categorieën">
         <div className="wrap cat-nav-inner">
           <NavLink to="/shop" onClick={() => setMenuOpen(false)}>
             Alle producten
+          </NavLink>
+          <NavLink className="deal-nav" to="/#actie" onClick={() => setMenuOpen(false)}>
+            Actie van de maand
+            {site.deal.endsAt ? <Countdown endsAt={site.deal.endsAt} compact /> : null}
+          </NavLink>
+          <NavLink to="/pakketten" onClick={() => setMenuOpen(false)}>
+            Pakketten
           </NavLink>
           {roots.map((category) => (
             <NavLink key={category.slug} to={`/shop/${category.slug}`} onClick={() => setMenuOpen(false)}>
@@ -164,6 +205,13 @@ function Header({ catalog, site }: Storefront) {
 function Footer({ site }: { site: SiteContent }) {
   return (
     <footer className="site-footer">
+      <div className="wrap footer-newsletter">
+        <div>
+          <h2>{site.newsletter.footerTitle}</h2>
+          <p>{welcomeOfferText(site)}</p>
+        </div>
+        <NewsletterForm site={site} source="footer" compact />
+      </div>
       <div className="wrap footer-grid">
         <div>
           <img className="footer-logo" src={site.brand.logo} alt="APC" />
@@ -181,6 +229,8 @@ function Footer({ site }: { site: SiteContent }) {
         <div>
           <h2>APC</h2>
           <Link to="/over-ons">Over ons</Link>
+          <Link to="/account">Account</Link>
+          <Link to="/pakketten">Pakketten</Link>
           <Link to="/contact">Contact</Link>
           <Link to="/voorwaarden">Algemene voorwaarden</Link>
           <Link to="/privacy">Privacyverklaring</Link>
@@ -210,12 +260,12 @@ function Footer({ site }: { site: SiteContent }) {
 function Home({ catalog, site }: Storefront) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [newsletterNote, setNewsletterNote] = useState(false);
   const featured = shopProducts(catalog).slice(0, 8);
   const roots = rootCategories(catalog);
   const featuredSlugs = new Set(site.home.featuredCategories.map((item) => item.slug));
   const otherRoots = roots.filter((category) => !featuredSlugs.has(category.slug));
-  const deal = site.highlights.find((item) => item.id === "nummerplaat") ?? site.highlights[0];
+  const deal = site.highlights.find((item) => item.id === site.deal.highlightId) ?? site.highlights[0];
+  const campaign = activeCampaign(site);
 
   function onHeroSearch(event: FormEvent) {
     event.preventDefault();
@@ -261,6 +311,12 @@ function Home({ catalog, site }: Storefront) {
         </div>
       </section>
 
+      {campaign ? (
+        <section className="wrap section">
+          <CampaignBanner campaign={campaign} />
+        </section>
+      ) : null}
+
       <section className="wrap usp-bar" aria-label="Waarom APC">
         {site.home.usps.map((item) => (
           <Link key={item.title} to={item.href} className="usp">
@@ -305,20 +361,34 @@ function Home({ catalog, site }: Storefront) {
       </section>
 
       {deal ? (
-        <section className="wrap section">
+        <section className="wrap section" id="actie">
           <div className="deal">
             {deal.image ? <img src={deal.image} alt="" /> : null}
             <div>
               <p className="eyebrow">{site.home.dealTitle}</p>
               <h2>{deal.title}</h2>
               <p>{deal.text}</p>
+              {site.deal.endsAt ? <Countdown endsAt={site.deal.endsAt} /> : null}
+              {site.deal.countdownPreview ? <p className="placeholder-note">{site.deal.countdownNote}</p> : null}
               <Link className="btn btn-primary" to={deal.href}>
                 Bekijken
               </Link>
+              <div className="deal-signup">
+                <h3>{site.newsletter.dealSignupTitle}</h3>
+                <NewsletterForm site={site} source="deal" buttonLabel={site.newsletter.dealSignupButton} />
+              </div>
             </div>
           </div>
         </section>
       ) : null}
+
+      <section className="wrap section">
+        <div className="section-head">
+          <h2>Pakketten</h2>
+          <Link to="/pakketten">Alle pakketten</Link>
+        </div>
+        <BundleGrid catalog={catalog} bundles={site.bundles} />
+      </section>
 
       <section className="wrap section">
         <div className="section-head">
@@ -354,25 +424,11 @@ function Home({ catalog, site }: Storefront) {
       <section className="wrap section">
         <div className="newsletter">
           <div>
-            <h2>{site.home.newsletter.title}</h2>
-            <p>{site.home.newsletter.text}</p>
+            <h2>{site.newsletter.title}</h2>
+            <p>{site.newsletter.text}</p>
+            <p className="welcome-offer">{welcomeOfferText(site)}</p>
           </div>
-          <form
-            className="newsletter-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setNewsletterNote(true);
-            }}
-          >
-            <label className="sr-only" htmlFor="newsletter-email">
-              E-mailadres
-            </label>
-            <input id="newsletter-email" name="email" type="email" required placeholder="Uw e-mailadres" />
-            <button className="btn btn-primary" type="submit">
-              {site.home.newsletter.button}
-            </button>
-          </form>
-          <p className="placeholder-note">{newsletterNote ? site.home.newsletter.note : site.home.newsletter.note}</p>
+          <NewsletterForm site={site} source="home" />
         </div>
       </section>
     </main>
@@ -392,12 +448,12 @@ function ShopPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   );
 }
 
-function ShopSlug({ catalog }: { catalog: Catalog }) {
+function ShopSlug({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const { slug = "" } = useParams();
   const category = getCategory(catalog, slug);
   const product = getProduct(catalog, slug);
   if (category) return <CategoryPage catalog={catalog} category={category} />;
-  if (product) return <ProductPage catalog={catalog} product={product} />;
+  if (product) return <ProductPage catalog={catalog} site={site} product={product} />;
   return <TextPage title="Niet gevonden" text="Dit product of deze categorie staat niet in de catalogus." />;
 }
 
@@ -537,10 +593,11 @@ function ProductCard({ product }: { product: Product }) {
   );
 }
 
-function ProductPage({ catalog, product }: { catalog: Catalog; product: Product }) {
+function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteContent; product: Product }) {
   const cart = useCart();
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
+  const companions = frequentlyBoughtTogether(catalog, site, product);
   const images = product.renderImage
     ? [{ src: product.renderImage, alt: product.name, role: "primary" as const }, ...product.images]
     : product.images;
@@ -595,6 +652,7 @@ function ProductPage({ catalog, product }: { catalog: Catalog; product: Product 
               In winkelmand
             </button>
           </div>
+          <ProductAlerts site={site} product={product} />
           <div className="desc">
             <h2>Beschrijving</h2>
             {product.description.length > 0 ? (
@@ -605,6 +663,12 @@ function ProductPage({ catalog, product }: { catalog: Catalog; product: Product 
           </div>
         </div>
       </div>
+      {companions.length > 0 ? (
+        <section className="section">
+          <h2>Vaak samen gekocht</h2>
+          <ProductGrid products={companions} />
+        </section>
+      ) : null}
       {related.length > 0 ? (
         <section className="section">
           <h2>Ook in deze categorie</h2>
@@ -615,15 +679,69 @@ function ProductPage({ catalog, product }: { catalog: Catalog; product: Product 
   );
 }
 
+function ProductAlerts({ site, product }: { site: SiteContent; product: Product }) {
+  return (
+    <div className="alerts">
+      <AlertForm site={site} product={product} kind="stock" label={site.alerts.stockLabel} />
+      <p className="placeholder-note">{site.alerts.stockNote}</p>
+      <AlertForm site={site} product={product} kind="price" label={site.alerts.priceLabel} />
+    </div>
+  );
+}
+
+function AlertForm({
+  site,
+  product,
+  kind,
+  label,
+}: {
+  site: SiteContent;
+  product: Product;
+  kind: "stock" | "price";
+  label: string;
+}) {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+
+  return (
+    <form
+      className="alert-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void getAlertAdapter(site.integrations.alerts)
+          .subscribe({ email, productId: product.id, slug: product.slug, kind })
+          .then((result) => setMessage(result.message));
+      }}
+    >
+      <label>
+        {label}
+        <input
+          type="email"
+          required
+          placeholder="Uw e-mailadres"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </label>
+      <button className="btn btn-ghost" type="submit">
+        Bewaar
+      </button>
+      {message ? <p className="placeholder-note">{message}</p> : null}
+    </form>
+  );
+}
+
 function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const cart = useCart();
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item): item is { line: (typeof cart.lines)[number]; product: Product } => Boolean(item.product));
-  const total = lines.reduce((sum, item) => sum + (item.product.priceCents ?? 0) * item.line.quantity, 0);
-  const threshold = site.commerce.freeShippingFromCents;
-  const remaining = Math.max(0, threshold - total);
-  const progress = threshold > 0 ? Math.min(100, Math.round((total / threshold) * 100)) : 0;
+  const total = cartTotalCents(catalog, cart.lines);
+  const addOns = cartAddOns(
+    catalog,
+    site,
+    cart.lines.map((line) => line.productId),
+  );
 
   return (
     <main className="wrap page">
@@ -662,21 +780,13 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
           </ul>
           <aside className="cart-summary">
             <h2>Overzicht</h2>
-            <div className="ship-hint">
-              <p>
-                {remaining > 0
-                  ? `Nog ${formatPrice(remaining)} tot ${formatPrice(threshold)}.`
-                  : `Uw mandje is boven ${formatPrice(threshold)}.`}
-              </p>
-              <div className="ship-bar" aria-hidden="true">
-                <span style={{ width: `${progress}%` }} />
-              </div>
-              <p className="placeholder-note">{site.commerce.freeShippingNote}</p>
-            </div>
+            <ShippingProgress site={site} totalCents={total} />
             <p>
               Totaal <strong>{formatPrice(total)}</strong>
             </p>
-            <p className="muted">incl. btw. Verzendkosten volgen bij levering aan huis.</p>
+            <p className="muted">
+              incl. btw. Levering aan huis: {formatPrice(site.commerce.standardDeliveryCents)}.
+            </p>
             <Link className="btn btn-primary" to="/afrekenen">
               Bestelling afronden
             </Link>
@@ -684,6 +794,13 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
           </aside>
         </div>
       )}
+      {lines.length > 0 && addOns.length > 0 ? (
+        <section className="section">
+          <h2>Maak je bestelling compleet</h2>
+          <p className="muted">Kleine aanvullingen onder {formatPrice(site.commerce.cartAddOnMaxCents)}.</p>
+          <ProductGrid products={addOns} />
+        </section>
+      ) : null}
     </main>
   );
 }
@@ -727,6 +844,7 @@ function LoginPage({ site }: { site: SiteContent }) {
 function CheckoutPage({ catalog, site }: Storefront) {
   const cart = useCart();
   const [sent, setSent] = useState(false);
+  const [accountNote, setAccountNote] = useState<string | null>(null);
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item) => item.product);
@@ -734,6 +852,16 @@ function CheckoutPage({ catalog, site }: Storefront) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const wantsAccount = form.get("createAccount") === "on";
+    if (wantsAccount) {
+      void getAccountAdapter(site.integrations.accounts)
+        .createFromCheckout({
+          email: String(form.get("email") || ""),
+          name: String(form.get("name") || ""),
+        })
+        .then((result) => setAccountNote(result.message));
+    }
     setSent(true);
   }
 
@@ -754,6 +882,7 @@ function CheckoutPage({ catalog, site }: Storefront) {
           Deze preview neemt nog geen online betaling aan. Bel of mail een winkel om de bestelling te plaatsen, of gebruik
           voorlopig de huidige webshop.
         </p>
+        {accountNote ? <p className="notice">{accountNote}</p> : null}
         <p>
           {site.stores[0].name}: <a href={`tel:${site.stores[0].phoneHref}`}>{site.stores[0].phone}</a>
         </p>
@@ -794,11 +923,105 @@ function CheckoutPage({ catalog, site }: Storefront) {
         <p>
           Totaal <strong>{formatPrice(total)}</strong> incl. btw
         </p>
+        <label className="account-opt">
+          <input name="createAccount" type="checkbox" />
+          <span>
+            {site.account.checkoutLabel}
+            <small>{site.account.benefits.join(" · ")}</small>
+          </span>
+        </label>
         <button className="btn btn-primary" type="submit">
           Aanvraag versturen
         </button>
       </form>
     </main>
+  );
+}
+
+function AccountPage({ site }: { site: SiteContent }) {
+  return (
+    <main className="wrap page">
+      <p className="eyebrow">Account</p>
+      <h1>{site.account.title}</h1>
+      <p className="lead">{site.account.intro}</p>
+      <p className="notice">{site.account.previewNote}</p>
+      <ul className="benefit-list">
+        {site.account.benefits.map((benefit) => (
+          <li key={benefit}>{benefit}</li>
+        ))}
+      </ul>
+      <p>
+        <Link to="/login">Naar login</Link>
+      </p>
+    </main>
+  );
+}
+
+function BundlesPage({ catalog, site }: Storefront) {
+  return (
+    <main className="wrap page">
+      <p className="eyebrow">Pakketten</p>
+      <h1>Maak het in één keer compleet</h1>
+      <p className="lead">Pakketten uit bestaande APC-producten. Een bundelkorting is nog niet ingesteld.</p>
+      <BundleGrid catalog={catalog} bundles={site.bundles} />
+    </main>
+  );
+}
+
+function CampaignPage({ catalog, site }: Storefront) {
+  const { slug = "" } = useParams();
+  const campaign = campaignBySlug(site, slug);
+  if (!campaign) return <TextPage title="Campagne niet gevonden" text="Deze campagne staat niet in de configuratie." />;
+  const products = campaignProducts(catalog, campaign);
+  const active = activeCampaign(site)?.id === campaign.id;
+  return (
+    <main className="wrap page">
+      <p className="eyebrow">{campaign.season}</p>
+      <h1>{campaign.title}</h1>
+      <p className="lead">{campaign.text}</p>
+      <p className="muted">
+        {campaign.startsOn} tot {campaign.endsOn}
+        {active ? " · nu actief" : ""}
+      </p>
+      {campaign.image ? <img className="campaign-hero" src={campaign.image} alt="" /> : null}
+      <NewsletterForm site={site} source="campaign" buttonLabel={site.newsletter.dealSignupButton} />
+      <ProductBrowser products={products} />
+    </main>
+  );
+}
+
+function BundleGrid({ catalog, bundles }: { catalog: Catalog; bundles: BundleConfig[] }) {
+  const cart = useCart();
+  return (
+    <div className="bundle-grid">
+      {bundles.map((bundle) => {
+        const products = bundleProducts(catalog, bundle);
+        const total = bundleTotalCents(products, bundle);
+        return (
+          <article key={bundle.id} className="bundle-card">
+            <h3>{bundle.title}</h3>
+            <p>{bundle.text}</p>
+            <ul>
+              {products.map((product) => (
+                <li key={product.id}>
+                  <Link to={`/shop/${product.slug}`}>{product.name}</Link>
+                  <span>{formatPrice(product.priceCents)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="price">{formatPrice(total)}</p>
+            <p className="placeholder-note">{bundle.discountNote}</p>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => products.forEach((product) => cart.add(product))}
+            >
+              Pakket in winkelmand
+            </button>
+          </article>
+        );
+      })}
+    </div>
   );
 }
 

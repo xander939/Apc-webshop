@@ -1,0 +1,68 @@
+import type { BundleConfig, Campaign, Catalog, Product, SiteContent } from "../data/types";
+import { getCategory, getProduct } from "../data/repository";
+
+/**
+ * Promotions are read from site.json today.
+ * TODO: when integrations.promotions.source is "api", load campaigns, the monthly deal,
+ * and bundles from the future admin/API and keep these helpers as the only read path.
+ */
+
+export function activeCampaign(site: SiteContent, now = new Date()): Campaign | null {
+  // TODO: when site.integrations.promotions.source is "api", select the campaign from /api/promotions.
+  const forced = site.campaigns.forcedId
+    ? site.campaigns.items.find((campaign) => campaign.id === site.campaigns.forcedId)
+    : undefined;
+  if (forced) return forced;
+  const today = now.toISOString().slice(0, 10);
+  return (
+    site.campaigns.items.find(
+      (campaign) => campaign.enabled && campaign.startsOn <= today && today <= campaign.endsOn,
+    ) ?? null
+  );
+}
+
+export function campaignBySlug(site: SiteContent, slug: string): Campaign | undefined {
+  return site.campaigns.items.find((campaign) => campaign.slug === slug);
+}
+
+export function productsForSlugs(catalog: Catalog, slugs: string[]): Product[] {
+  return slugs
+    .map((slug) => getProduct(catalog, slug))
+    .filter((product): product is Product => Boolean(product));
+}
+
+export function campaignProducts(catalog: Catalog, campaign: Campaign): Product[] {
+  const seen = new Set<string>();
+  const products: Product[] = [];
+  for (const slug of campaign.productSlugs) {
+    const product = getProduct(catalog, slug);
+    if (product && !seen.has(product.slug)) {
+      seen.add(product.slug);
+      products.push(product);
+    }
+  }
+  for (const categorySlug of campaign.categorySlugs) {
+    const category = getCategory(catalog, categorySlug);
+    if (!category) continue;
+    for (const slug of category.productSlugs) {
+      const product = getProduct(catalog, slug);
+      if (product && !seen.has(product.slug)) {
+        seen.add(product.slug);
+        products.push(product);
+      }
+    }
+  }
+  return products;
+}
+
+export function bundleProducts(catalog: Catalog, bundle: BundleConfig): Product[] {
+  return productsForSlugs(catalog, bundle.productSlugs);
+}
+
+export function bundleTotalCents(products: Product[], bundle: BundleConfig): number | null {
+  if (products.some((product) => product.priceCents == null)) return null;
+  const sum = products.reduce((total, product) => total + (product.priceCents ?? 0), 0);
+  if (bundle.discountCents == null) return sum;
+  return Math.max(0, sum - bundle.discountCents);
+}
+

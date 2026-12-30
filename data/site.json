@@ -222,22 +222,254 @@
       }
     ],
     "dealTitle": "Actie van de maand",
-    "storesTitle": "Onze winkels",
-    "newsletter": {
-      "title": "Blijf op de hoogte",
-      "text": "Laat uw e-mailadres achter voor nieuws van APC. Het welkomstvoordeel is een placeholder en nog niet ingesteld.",
-      "button": "Inschrijven",
-      "note": "Preview: er wordt nog geen e-mail verstuurd en er is nog geen kortingsbedrag ingesteld."
-    }
+    "storesTitle": "Onze winkels"
   },
   "commerce": {
     "freeShippingFromCents": 5000,
     "freeShippingConfigurable": true,
-    "freeShippingNote": "Configureerbare preview: gratis levering vanaf € 50 is nog geen bevestigd APC-tarief."
+    "freeShippingNote": "Configureerbare preview: gratis levering vanaf € 50 is nog geen bevestigd APC-tarief.",
+    "pickupLabel": "Gratis afhalen in 4 winkels",
+    "standardDeliveryCents": 695,
+    "cartAddOnMaxCents": 1000
   },
   "login": {
     "title": "Login",
     "intro": "Meld u aan met uw e-mailadres en wachtwoord.",
     "previewNote": "Preview: deze login is nog niet gekoppeld. Er wordt niets verzonden."
+  },
+  "newsletter": {
+    "title": "Blijf op de hoogte",
+    "text": "Laat uw e-mailadres achter voor nieuws en acties van APC.",
+    "button": "Inschrijven",
+    "footerTitle": "Nieuwsbrief",
+    "welcomeDiscountCents": null,
+    "welcomeMessage": "Welkomstvoordeel: het bedrag is nog niet ingesteld.",
+    "previewNote": "Preview: er wordt nog geen e-mail verstuurd en er is nog geen kortingsbedrag ingesteld.",
+    "dealSignupTitle": "Ontvang de volgende actie als eerste",
+    "dealSignupButton": "Hou me op de hoogte",
+    "popup": {
+      "enabled": true,
+      "delayMs": 20000,
+      "exitIntent": true,
+      "title": "Blijf op de hoogte van APC",
+      "text": "Schrijf u in voor nieuws over producten, winkels en de volgende actie.",
+      "storageKey": "apc-newsletter-popup-v1"
+    }
+  },
+  "deal": {
+    "highlightId": "nummerplaat",
+    "endsAt": "2027-01-31T23:59:59+01:00",
+    "countdownPreview": true,
+    "countdownNote": "Preview-aftelling. De einddatum is instelbaar en nog geen bevestigde actieperiode."
+  },
+  "campaigns": {
+    "forcedId": null,
+    "items": [
+      {
+        "id": "wintercheck",
+        "slug": "wintercheck",
+        "season": "Winter",
+        "title": "Wintercheck",
+        "text": "Olie, een booster, een acculader en ruitenreiniger uit de huidige APC-catalogus. Handig voor de koude maanden.",
+        "startsOn": "2026-11-01",
+        "endsOn": "2027-02-28",
+        "enabled": true,
+        "image": "/media/categories/batterijen--toebehoren.jpg",
+        "productSlugs": [
+          "castrol-magnatec-5l-10w-40-a3b4",
+          "sos-booster-mini-12v440ca",
+          "optimate-2-12v-08a",
+          "kabel-met-accuklemmen",
+          "motip-glass-cleaner-500ml-1st",
+          "thule-snowpack-m"
+        ],
+        "categorySlugs": []
+      },
+      {
+        "id": "lente-poetsen",
+        "slug": "lente-poetsen",
+        "season": "Lente",
+        "title": "Lente en poetsen",
+        "text": "Shampoo, een wash mitt en een poetsset uit de huidige car-cleaningcatalogus.",
+        "startsOn": "2027-03-01",
+        "endsOn": "2027-05-31",
+        "enabled": true,
+        "image": "/media/categories/car-cleaning.jpg",
+        "productSlugs": [
+          "gold-class-car-wash-shampoo-conditioner",
+          "meguiars-hybrid-wash-mitt",
+          "meguiars-car-care-kit",
+          "motip-glass-cleaner-500ml-1st"
+        ],
+        "categorySlugs": [
+          "shampoo"
+        ]
+      },
+      {
+        "id": "zomer-op-reis",
+        "slug": "zomer-op-reis",
+        "season": "Zomer",
+        "title": "Zomer en op reis",
+        "text": "Dakkoffers en fietsdragers uit het huidige Thule-assortiment, plus een slot en boxlicht.",
+        "startsOn": "2027-06-01",
+        "endsOn": "2027-08-31",
+        "enabled": true,
+        "image": "/media/categories/thule-dragers-en-dakkoffers.jpg",
+        "productSlugs": [
+          "dakkoffer-thule-force-xt-m-black-matte",
+          "thule-easyfold-xt-f-2",
+          "thule-box-light",
+          "thule-cable-lock"
+        ],
+        "categorySlugs": [
+          "dakkoffers",
+          "fietsdragers-trekhaak"
+        ]
+      }
+    ]
+  },
+  "bundles": [
+    {
+      "id": "wintercheck-pakket",
+      "slug": "wintercheck-pakket",
+      "title": "Wintercheck pakket",
+      "text": "Motorolie, ruitenreiniger en accuklemmen uit de huidige catalogus.",
+      "campaignId": "wintercheck",
+      "productSlugs": [
+        "castrol-magnatec-5l-10w-40-a3b4",
+        "motip-glass-cleaner-500ml-1st",
+        "kabel-met-accuklemmen"
+      ],
+      "discountCents": null,
+      "discountNote": "Bundelkorting: nog niet ingesteld."
+    },
+    {
+      "id": "poetsset",
+      "slug": "poetsset",
+      "title": "Poetsset",
+      "text": "Shampoo, wash mitt en ruitenreiniger uit de huidige catalogus.",
+      "campaignId": "lente-poetsen",
+      "productSlugs": [
+        "gold-class-car-wash-shampoo-conditioner",
+        "meguiars-hybrid-wash-mitt",
+        "motip-glass-cleaner-500ml-1st"
+      ],
+      "discountCents": null,
+      "discountNote": "Bundelkorting: nog niet ingesteld."
+    },
+    {
+      "id": "zomerreispakket",
+      "slug": "zomerreispakket",
+      "title": "Zomerreispakket",
+      "text": "Dakkoffer, boxlicht en kabelslot uit de huidige catalogus. Dakdragers staan niet in de gemigreerde catalogus.",
+      "campaignId": "zomer-op-reis",
+      "productSlugs": [
+        "dakkoffer-thule-force-xt-m-black-matte",
+        "thule-box-light",
+        "thule-cable-lock"
+      ],
+      "discountCents": null,
+      "discountNote": "Bundelkorting: nog niet ingesteld."
+    }
+  ],
+  "merchandising": {
+    "frequentlyBoughtTogether": [
+      {
+        "id": "oil-funnel",
+        "matchCategorySlugs": [
+          "motorolie-1l",
+          "motorolie-5l",
+          "olie--toebehoren",
+          "olie"
+        ],
+        "companionSlugs": [
+          "trechter-set",
+          "trechter-tuit"
+        ],
+        "note": "Oliefilters staan niet in de huidige catalogus. De regel gebruikt de bestaande trechters."
+      },
+      {
+        "id": "roofbox-accessories",
+        "matchCategorySlugs": [
+          "dakkoffers"
+        ],
+        "companionSlugs": [
+          "thule-box-light",
+          "thule-cable-lock"
+        ],
+        "note": "Dakdragers staan niet in de huidige catalogus. De regel gebruikt bestaande Thule-accessoires."
+      },
+      {
+        "id": "bike-lock",
+        "matchCategorySlugs": [
+          "fietsdragers-trekhaak",
+          "fietsdragers-achterklep",
+          "fietsdragers-op-het-dak"
+        ],
+        "companionSlugs": [
+          "thule-cable-lock",
+          "thule-high-grade-lock"
+        ],
+        "note": "Sloten uit het huidige Thule-assortiment."
+      },
+      {
+        "id": "wash",
+        "matchCategorySlugs": [
+          "shampoo",
+          "car-cleaning"
+        ],
+        "companionSlugs": [
+          "meguiars-hybrid-wash-mitt",
+          "motip-glass-cleaner-500ml-1st"
+        ],
+        "note": "Poetsaccessoires uit de huidige catalogus."
+      }
+    ],
+    "cartAddOnSlugs": [
+      "trechter-set",
+      "trechter-tuit",
+      "motip-glass-cleaner-500ml-1st",
+      "arbre-magique-luchtverfrisser-vaniglia"
+    ]
+  },
+  "account": {
+    "title": "Account",
+    "intro": "Hier komt later uw account: bestellingen volgen en sneller herbestellen.",
+    "previewNote": "Preview: er is nog geen account- of bestellingenbackend. Deze pagina is een plaatshouder.",
+    "checkoutLabel": "Maak een account aan",
+    "benefits": [
+      "Bestellingen volgen",
+      "Sneller herbestellen"
+    ]
+  },
+  "alerts": {
+    "stockLabel": "Laat me weten als het terug op voorraad is",
+    "priceLabel": "Prijsalarm",
+    "stockNote": "De huidige catalogus bevat nog geen voorraadstatus. Dit veld is klaar om later aan echte voorraad te koppelen.",
+    "previewNote": "Preview: er wordt nog geen e-mail verstuurd."
+  },
+  "loyalty": {
+    "visible": false,
+    "programName": "APC-punten",
+    "pointsPerEuro": null,
+    "redemptionNote": "Plaatshouder. Punten zijn nog niet zichtbaar en er is nog geen spaarbedrag ingesteld."
+  },
+  "integrations": {
+    "newsletter": {
+      "provider": "preview",
+      "listId": null
+    },
+    "alerts": {
+      "provider": "preview"
+    },
+    "accounts": {
+      "provider": "preview"
+    },
+    "promotions": {
+      "source": "site-json"
+    },
+    "orders": {
+      "provider": "preview"
+    }
   }
 }

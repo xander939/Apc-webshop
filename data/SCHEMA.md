@@ -48,7 +48,7 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand, contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, the configurable free-shipping hint, login page copy, migrated page texts, and media paths. The free-shipping amount and newsletter welcome offer are preview settings, not confirmed shop rules.
+`data/site.json` holds brand, contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, seasonal campaigns, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, and deal countdown are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
 
 ## Later admin and API
 

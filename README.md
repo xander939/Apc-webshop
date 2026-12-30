@@ -10,6 +10,8 @@ Edit products and site copy in `data/catalog.json` and `data/site.json`. Those t
 
 A later admin UI or API can write the same JSON shape. Switch the repository to `/api/catalog` and `/api/site`, or set `VITE_CATALOG_URL` and `VITE_SITE_URL`.
 
+Newsletter, alerts, accounts, campaigns, and bundles go through adapters in `src/services/`. Provider names live in `data/site.json`. See `INTEGRATIONS.md`.
+
 ## Develop
 
 ```bash

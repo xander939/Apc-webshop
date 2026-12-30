@@ -684,7 +684,29 @@ def main():
             ],
         },
     }
-    json.dump(site, open(os.path.join(DATA, "site.json"), "w"), ensure_ascii=False, indent=2)
+    # Keep marketing and integration settings that the crawl itself does not produce.
+    site_path = os.path.join(DATA, "site.json")
+    if os.path.exists(site_path):
+        previous = json.load(open(site_path))
+        for key in (
+            "home",
+            "commerce",
+            "login",
+            "newsletter",
+            "deal",
+            "campaigns",
+            "bundles",
+            "merchandising",
+            "account",
+            "alerts",
+            "loyalty",
+            "integrations",
+        ):
+            if key in previous:
+                site[key] = previous[key]
+        if "copy" in previous:
+            site["copy"] = {**site.get("copy", {}), **previous["copy"]}
+    json.dump(site, open(site_path, "w"), ensure_ascii=False, indent=2)
     # The storefront serves copies of data/*.json. Edit only the files in data/.
     os.makedirs(os.path.join(PUBLIC, "data"), exist_ok=True)
     json.dump(catalog, open(os.path.join(PUBLIC, "data", "catalog.json"), "w"), ensure_ascii=False, indent=2)

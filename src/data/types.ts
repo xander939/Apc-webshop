@@ -103,23 +103,29 @@ export type SiteContent = {
     featuredCategories: { slug: string; label: string }[];
     dealTitle: string;
     storesTitle: string;
-    newsletter: {
-      title: string;
-      text: string;
-      button: string;
-      note: string;
-    };
   };
   commerce: {
     freeShippingFromCents: number;
     freeShippingConfigurable: boolean;
     freeShippingNote: string;
+    pickupLabel: string;
+    standardDeliveryCents: number;
+    cartAddOnMaxCents: number;
   };
   login: {
     title: string;
     intro: string;
     previewNote: string;
   };
+  newsletter: NewsletterConfig;
+  deal: DealConfig;
+  campaigns: CampaignConfig;
+  bundles: BundleConfig[];
+  merchandising: MerchandisingConfig;
+  account: AccountConfig;
+  alerts: AlertConfig;
+  loyalty: LoyaltyConfig;
+  integrations: IntegrationConfig;
   pages: Record<string, string>;
   media: Record<string, string>;
   migration: {
@@ -129,6 +135,110 @@ export type SiteContent = {
     productsWithoutDescription: string[];
     notes: string[];
   };
+};
+
+export type NewsletterSource = "home" | "footer" | "popup" | "deal" | "campaign";
+
+export type NewsletterConfig = {
+  title: string;
+  text: string;
+  button: string;
+  footerTitle: string;
+  welcomeDiscountCents: number | null;
+  welcomeMessage: string;
+  previewNote: string;
+  dealSignupTitle: string;
+  dealSignupButton: string;
+  popup: {
+    enabled: boolean;
+    delayMs: number;
+    exitIntent: boolean;
+    title: string;
+    text: string;
+    storageKey: string;
+  };
+};
+
+export type DealConfig = {
+  highlightId: string;
+  endsAt: string | null;
+  countdownPreview: boolean;
+  countdownNote: string;
+};
+
+export type Campaign = {
+  id: string;
+  slug: string;
+  season: string;
+  title: string;
+  text: string;
+  startsOn: string;
+  endsOn: string;
+  enabled: boolean;
+  image: string | null;
+  productSlugs: string[];
+  categorySlugs: string[];
+};
+
+export type CampaignConfig = {
+  /** When set, this campaign id wins over the date range. */
+  forcedId: string | null;
+  items: Campaign[];
+};
+
+export type BundleConfig = {
+  id: string;
+  slug: string;
+  title: string;
+  text: string;
+  campaignId: string | null;
+  productSlugs: string[];
+  /** Placeholder. Null means no bundle discount is applied. */
+  discountCents: number | null;
+  discountNote: string;
+};
+
+export type FrequentlyBoughtRule = {
+  id: string;
+  matchCategorySlugs: string[];
+  companionSlugs: string[];
+  note: string;
+};
+
+export type MerchandisingConfig = {
+  frequentlyBoughtTogether: FrequentlyBoughtRule[];
+  cartAddOnSlugs: string[];
+};
+
+export type AccountConfig = {
+  title: string;
+  intro: string;
+  previewNote: string;
+  checkoutLabel: string;
+  benefits: string[];
+};
+
+export type AlertConfig = {
+  stockLabel: string;
+  priceLabel: string;
+  stockNote: string;
+  previewNote: string;
+};
+
+/** Prepared for a later loyalty programme. The shop does not render this yet. */
+export type LoyaltyConfig = {
+  visible: boolean;
+  programName: string;
+  pointsPerEuro: number | null;
+  redemptionNote: string;
+};
+
+export type IntegrationConfig = {
+  newsletter: { provider: "preview" | "mailchimp" | "brevo"; listId: string | null };
+  alerts: { provider: "preview" | "api" };
+  accounts: { provider: "preview" | "api" };
+  promotions: { source: "site-json" | "api" };
+  orders: { provider: "preview" | "api" };
 };
 
 export type CartLine = {
