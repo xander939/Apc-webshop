@@ -172,6 +172,72 @@
     "pickup": "Gratis ophalen in de winkel",
     "contactTitle": "APC-groep @ your service",
     "rentalUrl": "https://www.louego.be",
-    "returnsDocument": "/docs/Retourdocument.pdf"
+    "returnsDocument": "/docs/Retourdocument.pdf",
+    "homeWelcome": "Welkom bij APC. Zoek een product, kies een categorie of kom langs in een van onze winkels.",
+    "searchPlaceholder": "Waar ben je naar op zoek?",
+    "loginLabel": "Login"
+  },
+  "home": {
+    "usps": [
+      {
+        "title": "Afhalen in 4 winkels",
+        "text": "Gratis ophalen in Kontich, Willebroek, Niel of Kampenhout.",
+        "href": "/contact"
+      },
+      {
+        "title": "Persoonlijk advies",
+        "text": "Onze medewerkers helpen u graag verder in de winkel.",
+        "href": "/contact"
+      },
+      {
+        "title": "Snelle levering",
+        "text": "Levering aan huis of ophalen in de winkel.",
+        "href": "/levering"
+      }
+    ],
+    "featuredCategories": [
+      {
+        "slug": "olie--toebehoren",
+        "label": "Olie"
+      },
+      {
+        "slug": "batterijen--toebehoren",
+        "label": "Batterijen"
+      },
+      {
+        "slug": "thule-dragers-en-dakkoffers",
+        "label": "Dakkoffers & fietsdragers"
+      },
+      {
+        "slug": "car-cleaning",
+        "label": "Poetsen"
+      },
+      {
+        "slug": "gereedschap-",
+        "label": "Gereedschap"
+      },
+      {
+        "slug": "accessoires",
+        "label": "Accessoires"
+      }
+    ],
+    "dealTitle": "Actie van de maand",
+    "storesTitle": "Onze winkels",
+    "newsletter": {
+      "title": "Blijf op de hoogte",
+      "text": "Laat uw e-mailadres achter voor nieuws van APC. Het welkomstvoordeel is een placeholder en nog niet ingesteld.",
+      "button": "Inschrijven",
+      "note": "Preview: er wordt nog geen e-mail verstuurd en er is nog geen kortingsbedrag ingesteld."
+    }
+  },
+  "commerce": {
+    "freeShippingFromCents": 5000,
+    "freeShippingConfigurable": true,
+    "freeShippingNote": "Configureerbare preview: gratis levering vanaf € 50 is nog geen bevestigd APC-tarief."
+  },
+  "login": {
+    "title": "Login",
+    "intro": "Meld u aan met uw e-mailadres en wachtwoord.",
+    "previewNote": "Preview: deze login is nog niet gekoppeld. Er wordt niets verzonden."
   }
 }

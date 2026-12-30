@@ -65,7 +65,8 @@ export default function App() {
         <Route path="/shop" element={<ShopPage catalog={data.catalog} site={data.site} />} />
         <Route path="/shop/:slug" element={<ShopSlug catalog={data.catalog} />} />
         <Route path="/zoeken" element={<SearchPage catalog={data.catalog} />} />
-        <Route path="/winkelmandje" element={<CartPage catalog={data.catalog} />} />
+        <Route path="/winkelmandje" element={<CartPage catalog={data.catalog} site={data.site} />} />
+        <Route path="/login" element={<LoginPage site={data.site} />} />
         <Route path="/afrekenen" element={<CheckoutPage catalog={data.catalog} site={data.site} />} />
         <Route path="/contact" element={<ContactPage site={data.site} />} />
         <Route path="/over-ons" element={<TextPage title="Over APC" text={data.site.pages.about} />} />
@@ -123,16 +124,19 @@ function Header({ catalog, site }: Storefront) {
         </Link>
         <form className="search" onSubmit={onSearch} role="search">
           <label className="sr-only" htmlFor="site-search">
-            Zoek een product
+            {site.copy.searchPlaceholder}
           </label>
           <input
             id="site-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Zoek een product"
+            placeholder={site.copy.searchPlaceholder}
           />
           <button type="submit">Zoeken</button>
         </form>
+        <Link to="/login" className="login-link">
+          {site.copy.loginLabel}
+        </Link>
         <Link to="/winkelmandje" className="cart-link">
           Winkelmand
           <span className="cart-count">{cart.count}</span>
@@ -204,8 +208,22 @@ function Footer({ site }: { site: SiteContent }) {
 }
 
 function Home({ catalog, site }: Storefront) {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [newsletterNote, setNewsletterNote] = useState(false);
   const featured = shopProducts(catalog).slice(0, 8);
   const roots = rootCategories(catalog);
+  const featuredSlugs = new Set(site.home.featuredCategories.map((item) => item.slug));
+  const otherRoots = roots.filter((category) => !featuredSlugs.has(category.slug));
+  const deal = site.highlights.find((item) => item.id === "nummerplaat") ?? site.highlights[0];
+
+  function onHeroSearch(event: FormEvent) {
+    event.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    navigate(`/zoeken?q=${encodeURIComponent(q)}`);
+  }
+
   return (
     <main>
       <section className="hero">
@@ -213,9 +231,23 @@ function Home({ catalog, site }: Storefront) {
           <div className="hero-copy">
             <p className="eyebrow">{site.brand.tagline}</p>
             <h1>{site.brand.slogan}</h1>
-            <p className="lead">{site.copy.homeLead}</p>
+            <p className="lead">{site.copy.homeWelcome}</p>
+            <form className="hero-search" onSubmit={onHeroSearch} role="search">
+              <label className="sr-only" htmlFor="hero-search">
+                {site.copy.searchPlaceholder}
+              </label>
+              <input
+                id="hero-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={site.copy.searchPlaceholder}
+              />
+              <button className="btn btn-primary" type="submit">
+                Zoeken
+              </button>
+            </form>
             <div className="hero-actions">
-              <Link className="btn btn-primary" to="/shop">
+              <Link className="btn btn-ghost" to="/shop">
                 Naar de shop
               </Link>
               <Link className="btn btn-ghost" to="/contact">
@@ -224,39 +256,69 @@ function Home({ catalog, site }: Storefront) {
             </div>
           </div>
           <div className="hero-visual">
-            <img className="hero-photo" src={site.media.heroShop} alt="" />
-            <div className="hero-badge">
-              <img src={site.brand.logo} alt="" />
-              <p>{site.copy.specialism}</p>
-            </div>
+            <img className="hero-photo" src={site.media.heroShop} alt="APC medewerkers bij de bestelwagens" />
           </div>
         </div>
       </section>
 
-      <section className="wrap promises">
-        {site.promises.map((item) => (
-          <Link key={item.href} to={item.href} className="promise">
-            {item.title}
+      <section className="wrap usp-bar" aria-label="Waarom APC">
+        {site.home.usps.map((item) => (
+          <Link key={item.title} to={item.href} className="usp">
+            <strong>{item.title}</strong>
+            <span>{item.text}</span>
           </Link>
         ))}
       </section>
 
       <section className="wrap section">
         <div className="section-head">
-          <h2>Categorieën</h2>
-          <Link to="/shop">Bekijk alles</Link>
+          <h2>Waarvoor komt u langs?</h2>
+          <Link to="/shop">Alle categorieën</Link>
         </div>
-        <div className="cat-grid">
-          {roots.map((category) => (
-            <Link key={category.slug} to={`/shop/${category.slug}`} className="cat-card">
-              <div className="cat-media">
-                {category.image ? <img src={category.image} alt="" /> : <span>{category.name.slice(0, 1)}</span>}
-              </div>
-              <strong>{category.name}</strong>
-            </Link>
-          ))}
+        <div className="cat-grid cat-grid-featured">
+          {site.home.featuredCategories.map((item) => {
+            const category = getCategory(catalog, item.slug);
+            if (!category) return null;
+            return (
+              <Link key={item.slug} to={`/shop/${category.slug}`} className="cat-card cat-card-lg">
+                <div className="cat-media">
+                  {category.image ? <img src={category.image} alt="" /> : <span>{item.label.slice(0, 1)}</span>}
+                </div>
+                <strong>{item.label}</strong>
+                {item.label !== category.name ? <span>{category.name}</span> : null}
+              </Link>
+            );
+          })}
         </div>
+        {otherRoots.length > 0 ? (
+          <div className="cat-grid cat-grid-more">
+            {otherRoots.map((category) => (
+              <Link key={category.slug} to={`/shop/${category.slug}`} className="cat-card">
+                <div className="cat-media">
+                  {category.image ? <img src={category.image} alt="" /> : <span>{category.name.slice(0, 1)}</span>}
+                </div>
+                <strong>{category.name}</strong>
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </section>
+
+      {deal ? (
+        <section className="wrap section">
+          <div className="deal">
+            {deal.image ? <img src={deal.image} alt="" /> : null}
+            <div>
+              <p className="eyebrow">{site.home.dealTitle}</p>
+              <h2>{deal.title}</h2>
+              <p>{deal.text}</p>
+              <Link className="btn btn-primary" to={deal.href}>
+                Bekijken
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="wrap section">
         <div className="section-head">
@@ -268,18 +330,49 @@ function Home({ catalog, site }: Storefront) {
 
       <section className="wrap section">
         <div className="section-head">
-          <h2>Nu bij APC</h2>
+          <h2>{site.home.storesTitle}</h2>
+          <Link to="/contact">Contact</Link>
         </div>
-        <div className="highlight-grid">
-          {site.highlights.map((item) => (
-            <Link key={item.id} to={item.href} className="highlight">
-              {item.image ? <img src={item.image} alt="" /> : null}
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            </Link>
+        <div className="store-grid">
+          {site.stores.map((store) => (
+            <article key={store.id} className="store-card">
+              <h3>{store.name}</h3>
+              <p>
+                {store.street}
+                <br />
+                {store.postalCode} {store.city}
+              </p>
+              {store.note ? <p className="muted">{store.note}</p> : null}
+              <p>
+                <a href={`tel:${store.phoneHref}`}>{store.phone}</a>
+              </p>
+            </article>
           ))}
+        </div>
+      </section>
+
+      <section className="wrap section">
+        <div className="newsletter">
+          <div>
+            <h2>{site.home.newsletter.title}</h2>
+            <p>{site.home.newsletter.text}</p>
+          </div>
+          <form
+            className="newsletter-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setNewsletterNote(true);
+            }}
+          >
+            <label className="sr-only" htmlFor="newsletter-email">
+              E-mailadres
+            </label>
+            <input id="newsletter-email" name="email" type="email" required placeholder="Uw e-mailadres" />
+            <button className="btn btn-primary" type="submit">
+              {site.home.newsletter.button}
+            </button>
+          </form>
+          <p className="placeholder-note">{newsletterNote ? site.home.newsletter.note : site.home.newsletter.note}</p>
         </div>
       </section>
     </main>
@@ -522,12 +615,15 @@ function ProductPage({ catalog, product }: { catalog: Catalog; product: Product 
   );
 }
 
-function CartPage({ catalog }: { catalog: Catalog }) {
+function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const cart = useCart();
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
     .filter((item): item is { line: (typeof cart.lines)[number]; product: Product } => Boolean(item.product));
   const total = lines.reduce((sum, item) => sum + (item.product.priceCents ?? 0) * item.line.quantity, 0);
+  const threshold = site.commerce.freeShippingFromCents;
+  const remaining = Math.max(0, threshold - total);
+  const progress = threshold > 0 ? Math.min(100, Math.round((total / threshold) * 100)) : 0;
 
   return (
     <main className="wrap page">
@@ -566,6 +662,17 @@ function CartPage({ catalog }: { catalog: Catalog }) {
           </ul>
           <aside className="cart-summary">
             <h2>Overzicht</h2>
+            <div className="ship-hint">
+              <p>
+                {remaining > 0
+                  ? `Nog ${formatPrice(remaining)} tot ${formatPrice(threshold)}.`
+                  : `Uw mandje is boven ${formatPrice(threshold)}.`}
+              </p>
+              <div className="ship-bar" aria-hidden="true">
+                <span style={{ width: `${progress}%` }} />
+              </div>
+              <p className="placeholder-note">{site.commerce.freeShippingNote}</p>
+            </div>
             <p>
               Totaal <strong>{formatPrice(total)}</strong>
             </p>
@@ -576,6 +683,42 @@ function CartPage({ catalog }: { catalog: Catalog }) {
             <Link to="/shop">Verder winkelen</Link>
           </aside>
         </div>
+      )}
+    </main>
+  );
+}
+
+function LoginPage({ site }: { site: SiteContent }) {
+  const [sent, setSent] = useState(false);
+
+  return (
+    <main className="wrap page">
+      <p className="eyebrow">Account</p>
+      <h1>{site.login.title}</h1>
+      <p className="lead">{site.login.intro}</p>
+      <p className="notice">{site.login.previewNote}</p>
+      {sent ? (
+        <p className="empty">Er is niets verzonden. De login wordt later gekoppeld.</p>
+      ) : (
+        <form
+          className="checkout login-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSent(true);
+          }}
+        >
+          <label>
+            E-mailadres
+            <input name="email" type="email" required autoComplete="username" />
+          </label>
+          <label>
+            Wachtwoord
+            <input name="password" type="password" required autoComplete="current-password" />
+          </label>
+          <button className="btn btn-primary" type="submit">
+            Login
+          </button>
+        </form>
       )}
     </main>
   );

@@ -48,7 +48,7 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand, contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, migrated page texts, and media paths.
+`data/site.json` holds brand, contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, the configurable free-shipping hint, login page copy, migrated page texts, and media paths. The free-shipping amount and newsletter welcome offer are preview settings, not confirmed shop rules.
 
 ## Later admin and API
 

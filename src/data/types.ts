@@ -89,11 +89,36 @@ export type SiteContent = {
   footerNote: string;
   copy: {
     homeLead: string;
+    homeWelcome: string;
+    searchPlaceholder: string;
     specialism: string;
     pickup: string;
     contactTitle: string;
     rentalUrl: string;
     returnsDocument: string;
+    loginLabel: string;
+  };
+  home: {
+    usps: { title: string; text: string; href: string }[];
+    featuredCategories: { slug: string; label: string }[];
+    dealTitle: string;
+    storesTitle: string;
+    newsletter: {
+      title: string;
+      text: string;
+      button: string;
+      note: string;
+    };
+  };
+  commerce: {
+    freeShippingFromCents: number;
+    freeShippingConfigurable: boolean;
+    freeShippingNote: string;
+  };
+  login: {
+    title: string;
+    intro: string;
+    previewNote: string;
   };
   pages: Record<string, string>;
   media: Record<string, string>;
