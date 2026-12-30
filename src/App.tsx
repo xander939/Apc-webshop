@@ -4,7 +4,6 @@ import { useCart } from "./cart/CartContext";
 import { AppointmentFlow } from "./components/AppointmentFlow";
 import { MonthlyCampaignBand } from "./components/MonthlyCampaignBand";
 import { ChosenStoreNote, PickupChoice } from "./components/PickupChoice";
-import { Countdown } from "./components/Countdown";
 import { MiniCart } from "./components/MiniCart";
 import { MontageOption } from "./components/MontageOption";
 import { NewsletterForm, welcomeOfferText } from "./components/NewsletterForm";
@@ -34,7 +33,7 @@ import { getAccountAdapter } from "./services/account";
 import { getAlertAdapter } from "./services/alerts";
 import { cartAddOns, cartTotalCents, frequentlyBoughtTogether } from "./services/merchandising";
 import { formatPickupReady, getPickupNoticeAdapter, productInCategories, storeById } from "./services/pickup";
-import { activeCampaign, bundleProducts, bundleTotalCents, campaignBySlug, campaignProducts } from "./services/promotions";
+import { activeCampaign, activeMonthlyCampaign, bundleProducts, bundleTotalCents, campaignBySlug, campaignProducts, monthlyCampaignProducts } from "./services/promotions";
 import { applyPageSeo, seoForLocation } from "./seo";
 
 type Storefront = { catalog: Catalog; site: SiteContent };
@@ -201,9 +200,8 @@ function Header({ catalog, site }: Storefront) {
           <NavLink to="/shop" onClick={() => setMenuOpen(false)}>
             Alle producten
           </NavLink>
-          <NavLink className="deal-nav" to="/#actie" onClick={() => setMenuOpen(false)}>
+          <NavLink className="deal-nav" to="/shop?actie=maand" onClick={() => setMenuOpen(false)}>
             Actie van de maand
-            {site.deal.endsAt ? <Countdown endsAt={site.deal.endsAt} compact /> : null}
           </NavLink>
           <NavLink to="/pakketten" onClick={() => setMenuOpen(false)}>
             Pakketten
@@ -390,8 +388,6 @@ function Home({ catalog, site }: Storefront) {
               <p className="eyebrow">{site.home.dealTitle}</p>
               <h2>{deal.title}</h2>
               <p>{deal.text}</p>
-              {site.deal.endsAt ? <Countdown endsAt={site.deal.endsAt} /> : null}
-              {site.deal.countdownPreview ? <p className="placeholder-note">{site.deal.countdownNote}</p> : null}
               <Link className="btn btn-primary" to={deal.href}>
                 Bekijken
               </Link>
@@ -471,13 +467,23 @@ function Home({ catalog, site }: Storefront) {
 }
 
 function ShopPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
-  const products = shopProducts(catalog);
+  const [params] = useSearchParams();
+  const campaign = activeMonthlyCampaign(site);
+  const campaignFilter = params.get("actie") === "maand" && campaign ? campaign : null;
+  const products = campaignFilter ? monthlyCampaignProducts(catalog, campaignFilter) : shopProducts(catalog);
   return (
     <main className="wrap page page-shop">
-      <p className="eyebrow">Shop</p>
-      <h1>{site.brand.tagline}</h1>
-      <p className="lead">{products.length} producten uit de huidige APC-catalogus.</p>
-      <CategoryChips categories={rootCategories(catalog)} />
+      <p className="eyebrow">{campaignFilter ? site.monthlyCampaigns.label : "Shop"}</p>
+      <h1>{campaignFilter ? campaignFilter.title : site.brand.tagline}</h1>
+      <p className="lead">
+        {campaignFilter
+          ? `${campaignFilter.description}. ${products.length} producten.`
+          : `${products.length} producten uit de huidige APC-catalogus.`}
+      </p>
+      {campaignFilter && site.monthlyCampaigns.discountsAreExamples ? (
+        <p className="placeholder-note">{site.monthlyCampaigns.exampleNote}</p>
+      ) : null}
+      <CategoryChips site={site} categories={rootCategories(catalog)} campaignActive={Boolean(campaignFilter)} />
       <ProductBrowser products={products} />
     </main>
   );
@@ -487,12 +493,12 @@ function ShopSlug({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   const { slug = "" } = useParams();
   const category = getCategory(catalog, slug);
   const product = getProduct(catalog, slug);
-  if (category) return <CategoryPage catalog={catalog} category={category} />;
+  if (category) return <CategoryPage catalog={catalog} site={site} category={category} />;
   if (product) return <ProductPage catalog={catalog} site={site} product={product} />;
   return <TextPage title="Niet gevonden" text="Dit product of deze categorie staat niet in de catalogus." />;
 }
 
-function CategoryPage({ catalog, category }: { catalog: Catalog; category: Category }) {
+function CategoryPage({ catalog, site, category }: { catalog: Catalog; site: SiteContent; category: Category }) {
   const products = productsForCategory(catalog, category.slug);
   const children = childCategories(catalog, category.slug);
   const trail = categoryTrail(catalog, category.slug);
@@ -509,7 +515,7 @@ function CategoryPage({ catalog, category }: { catalog: Catalog; category: Categ
       </nav>
       <h1>{category.name}</h1>
       <p className="lead">{products.length} producten</p>
-      {children.length > 0 ? <CategoryChips categories={children} /> : null}
+      <CategoryChips site={site} categories={children} />
       <ProductBrowser products={products} />
     </main>
   );
@@ -529,9 +535,23 @@ function SearchPage({ catalog }: { catalog: Catalog }) {
   );
 }
 
-function CategoryChips({ categories }: { categories: Category[] }) {
+function CategoryChips({
+  site,
+  categories,
+  campaignActive = false,
+}: {
+  site: SiteContent;
+  categories: Category[];
+  campaignActive?: boolean;
+}) {
+  const campaign = activeMonthlyCampaign(site);
   return (
     <div className="chips">
+      {campaign ? (
+        <Link className={campaignActive ? "chip active" : "chip chip-campaign"} to="/shop?actie=maand">
+          {site.monthlyCampaigns.label}
+        </Link>
+      ) : null}
       {categories.map((category) => (
         <Link key={category.slug} to={`/shop/${category.slug}`} className="chip">
           {category.name}

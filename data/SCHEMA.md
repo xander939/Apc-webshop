@@ -65,7 +65,7 @@ A later admin UI or API should write the same records. Point the repository at `
 | `overrideMonth` | `1`–`12` forces that month. `null` uses the current calendar month. The preview site sets `1` so January is shown. |
 | `items` | One campaign per month. July and August share one item with `months: [7, 8]`. |
 
-Each item has `id`, `months`, `title`, `description`, `categorySlug`, `searchQuery`, and `enabled`. The call to action opens `/shop/:categorySlug` when that category exists in `data/catalog.json`. Otherwise it opens `/zoeken?q=` with `searchQuery`.
+Each item has `id`, `months`, `title`, `description`, `categorySlug`, `searchQuery`, and `enabled`. The call to action opens `/shop/:categorySlug` when that category exists in `data/catalog.json`. Otherwise it opens `/zoeken?q=` with `searchQuery`. The shop filter chip `Actie van de maand` uses the same mapping and lists those products at `/shop?actie=maand`. The campaign has no countdown and no end-date timer.
 
 ### Pickup, rental, montage, SEO
 

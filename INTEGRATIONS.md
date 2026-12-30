@@ -10,7 +10,7 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | --- | --- |
 | `newsletter` | Home, footer, popup, and deal signup copy. `welcomeDiscountCents: null` means no amount is shown. |
 | `deal` | Monthly deal highlight and countdown end. The countdown is marked as a preview. |
-| `monthlyCampaigns` | The “Actie van de maand” band under the header search. The band uses `overrideMonth` when it is set, otherwise the current month. Discounts stay marked as examples while `discountsAreExamples` is true. |
+| `monthlyCampaigns` | The “Actie van de maand” band under the header search, and the matching shop filter chip. The band uses `overrideMonth` when it is set, otherwise the current month. The filter lists products from `categorySlug`, or from `searchQuery` when that category is missing. Discounts stay marked as examples while `discountsAreExamples` is true. The campaign has no countdown. |
 | `campaigns` | Seasonal campaign pages and bundle links. These no longer render a sitewide banner. The active page is the first enabled item whose `startsOn`/`endsOn` includes today, unless `forcedId` is set. |
 | `bundles` | Bundle cards. `discountCents: null` means the shop shows the sum of the real product prices and does not apply a discount. |
 | `merchandising` | “Vaak samen gekocht” rules and cart add-ons under `commerce.cartAddOnMaxCents`. |

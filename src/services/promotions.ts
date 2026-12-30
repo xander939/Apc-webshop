@@ -1,5 +1,5 @@
 import type { BundleConfig, Campaign, Catalog, MonthlyCampaign, Product, SiteContent } from "../data/types";
-import { getCategory, getProduct } from "../data/repository";
+import { getCategory, getProduct, productsForCategory, searchProducts } from "../data/repository";
 
 /**
  * Promotions are read from site.json today.
@@ -24,6 +24,16 @@ export function monthlyCampaignHref(catalog: Catalog, campaign: MonthlyCampaign)
   const query = campaign.searchQuery?.trim();
   if (query) return `/zoeken?q=${encodeURIComponent(query)}`;
   return "/shop";
+}
+
+/** Products for the shop filter, using the campaign category or its search term. */
+export function monthlyCampaignProducts(catalog: Catalog, campaign: MonthlyCampaign): Product[] {
+  if (campaign.categorySlug && getCategory(catalog, campaign.categorySlug)) {
+    return productsForCategory(catalog, campaign.categorySlug);
+  }
+  const query = campaign.searchQuery?.trim();
+  if (query) return searchProducts(catalog, query);
+  return [];
 }
 
 export function activeCampaign(site: SiteContent, now = new Date()): Campaign | null {
