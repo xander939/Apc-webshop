@@ -294,7 +294,8 @@
         "title": "Winterklaar",
         "description": "15% op sneeuwkettingen, ijskrabbers en antivries",
         "categorySlug": null,
-        "searchQuery": "sneeuwkettingen",
+        "searchQuery": null,
+        "searchTerms": ["sos booster", "anti condens", "rain away", "glass cleaner", "glasscleaner", "optimate"],
         "enabled": true
       },
       {
@@ -339,7 +340,8 @@
         "title": "Zomerfit",
         "description": "Gratis lichtcontrole en korting op ruitenwissers",
         "categorySlug": null,
-        "searchQuery": "ruitenwissers",
+        "searchQuery": null,
+        "searchTerms": ["rain away", "anti condens", "glass cleaner", "glasscleaner"],
         "enabled": true
       },
       {
@@ -366,7 +368,8 @@
         "title": "Lichtmaand",
         "description": "Korting op lampen en gratis lampwissel in de winkel",
         "categorySlug": null,
-        "searchQuery": "lampen",
+        "searchQuery": null,
+        "searchTerms": ["headlight", "koplamp"],
         "enabled": true
       },
       {
@@ -383,8 +386,8 @@
         "months": [12],
         "title": "Cadeaumaand",
         "description": "Koop een cadeaubon van €50 en krijg er €5 bij",
-        "categorySlug": null,
-        "searchQuery": "cadeaubon",
+        "categorySlug": "reistassen--bagage",
+        "searchQuery": "reistassen",
         "enabled": true
       }
     ]

@@ -27,10 +27,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "catalog.json"
 OUT_DIR = ROOT / "public" / "media" / "renders"
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-FULL_MAX = 1200
-THUMB_MAX = 600
-FULL_QUALITY = 82
-THUMB_QUALITY = 78
+FULL_MAX = 720
+THUMB_MAX = 400
+FULL_QUALITY = 68
+THUMB_QUALITY = 60
 
 
 def load_json(path: Path):

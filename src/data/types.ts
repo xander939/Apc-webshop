@@ -203,6 +203,8 @@ export type MonthlyCampaign = {
   categorySlug: string | null;
   /** Used when `categorySlug` is missing or not in the catalog. */
   searchQuery: string | null;
+  /** Extra catalog search terms. The shop filter unions these with `searchQuery`. */
+  searchTerms?: string[];
   enabled: boolean;
 };
 

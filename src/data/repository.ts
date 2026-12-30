@@ -66,7 +66,6 @@ export function productGallery(product: Product): { src: string; thumb: string; 
       thumb: product.renderThumb ?? product.renderImage,
       alt: product.name,
     },
-    ...photos,
   ];
 }
 

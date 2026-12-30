@@ -17,23 +17,34 @@ export function activeMonthlyCampaign(site: SiteContent, now = new Date()): Mont
   return config.items.find((campaign) => campaign.enabled && campaign.months.includes(month)) ?? null;
 }
 
+export function monthlyCampaignSearchTerms(campaign: MonthlyCampaign): string[] {
+  const terms = [...(campaign.searchTerms ?? []), campaign.searchQuery ?? ""];
+  return [...new Set(terms.map((term) => term.trim()).filter(Boolean))];
+}
+
 export function monthlyCampaignHref(catalog: Catalog, campaign: MonthlyCampaign): string {
   if (campaign.categorySlug && getCategory(catalog, campaign.categorySlug)) {
     return `/shop/${campaign.categorySlug}`;
   }
-  const query = campaign.searchQuery?.trim();
-  if (query) return `/zoeken?q=${encodeURIComponent(query)}`;
+  if (monthlyCampaignSearchTerms(campaign).length > 0) return "/shop?actie=maand";
   return "/shop";
 }
 
-/** Products for the shop filter, using the campaign category or its search term. */
+/** Products for the shop filter, using the campaign category or its search terms. */
 export function monthlyCampaignProducts(catalog: Catalog, campaign: MonthlyCampaign): Product[] {
   if (campaign.categorySlug && getCategory(catalog, campaign.categorySlug)) {
     return productsForCategory(catalog, campaign.categorySlug);
   }
-  const query = campaign.searchQuery?.trim();
-  if (query) return searchProducts(catalog, query);
-  return [];
+  const seen = new Set<string>();
+  const products: Product[] = [];
+  for (const term of monthlyCampaignSearchTerms(campaign)) {
+    for (const product of searchProducts(catalog, term)) {
+      if (seen.has(product.slug)) continue;
+      seen.add(product.slug);
+      products.push(product);
+    }
+  }
+  return products;
 }
 
 export function activeCampaign(site: SiteContent, now = new Date()): Campaign | null {

@@ -1,6 +1,10 @@
 node_modules
 dist
+.vite
+.cache
+coverage
 .DS_Store
 *.log
 public/data/catalog.json
 public/data/site.json
+public/media/products/

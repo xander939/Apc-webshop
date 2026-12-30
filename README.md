@@ -6,7 +6,7 @@ Modern redesign of the APC webshop. The catalog, prices, texts, and product phot
 
 Edit products and site copy in `data/catalog.json` and `data/site.json`. Those two files are the only source. The shop copies them to `public/data/` and reads them through `src/data/repository.ts`. Product copy is not stored in React components. See `data/SCHEMA.md`.
 
-`renderImage` and `renderThumb` hold the AI lifestyle render. When `renderImage` is set, cards, home, and search show that render, and the product page puts it first while the original photos stay in the gallery.
+`renderImage` and `renderThumb` hold the AI lifestyle render. When `renderImage` is set, cards, home, search, and the product gallery show that render. Original shop photos stay in the catalog data, and the published shop ships the smaller renders.
 
 Import or refresh renders from a folder with `manifest.json` and `images/<slug>.jpg`. Running the command again rewrites a product when its source image changed:
 
