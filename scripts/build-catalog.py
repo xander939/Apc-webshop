@@ -541,7 +541,6 @@ def main():
             "legalName": "APC-groep BV",
             "slogan": "Uw auto, onze zorg.",
             "subslogan": "Al generaties staan wij voor kwaliteit, service en vakmanschap.",
-            "tagline": "Kies kwaliteit, bestel makkelijk, rij zorgeloos.",
             "vat": "BE0414788034",
             "logo": "/brand/logo.png",
         },

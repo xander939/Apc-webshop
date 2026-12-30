@@ -222,17 +222,11 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   padding: 28px;
   box-shadow: var(--shadow);
 }
-.hero-copy { padding: 12px 8px 12px 10px; }
+.hero-copy { padding: 8px 8px 8px 10px; }
 .hero-copy h1 {
   font-size: clamp(1.45rem, 2.5vw, 2.15rem);
   white-space: nowrap;
-}
-.hero-tagline {
-  margin: 0 0 10px;
-  color: var(--orange-deep);
-  font-weight: 800;
-  font-size: 1.02rem;
-  line-height: 1.35;
+  margin-bottom: 0.35em;
 }
 .subslogan {
   margin: 0 0 0.7em;

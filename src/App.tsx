@@ -305,7 +305,6 @@ function Home({ catalog, site }: Storefront) {
       <section className="hero">
         <div className="wrap hero-shell">
           <div className="hero-copy">
-            <p className="hero-tagline">{site.brand.tagline}</p>
             <h1>{site.brand.slogan}</h1>
             <p className="subslogan">{site.brand.subslogan}</p>
             <p className="lead">{site.copy.homeWelcome}</p>
@@ -487,7 +486,7 @@ function ShopPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
   return (
     <main className="wrap page page-shop">
       <p className="eyebrow">{campaignFilter ? site.monthlyCampaigns.label : "Shop"}</p>
-      <h1>{campaignFilter ? campaignFilter.title : site.brand.tagline}</h1>
+      <h1>{campaignFilter ? campaignFilter.title : "Alle producten"}</h1>
       <p className="lead">
         {campaignFilter
           ? `${campaignFilter.description}. ${products.length} producten.`

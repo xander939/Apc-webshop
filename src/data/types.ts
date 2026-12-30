@@ -85,7 +85,6 @@ export type SiteContent = {
     legalName: string;
     slogan: string;
     subslogan: string;
-    tagline: string;
     vat: string;
     logo: string;
   };
