@@ -6,7 +6,15 @@ Modern redesign of the APC webshop. The catalog, prices, texts, and product phot
 
 Edit products and site copy in `data/catalog.json` and `data/site.json`. Those two files are the only source. The shop copies them to `public/data/` and reads them through `src/data/repository.ts`. Product copy is not stored in React components. See `data/SCHEMA.md`.
 
-`renderImage` on each product is reserved for a later phase of AI product renders. When that field is set, the shop shows it instead of the migrated photo.
+`renderImage` and `renderThumb` hold the AI lifestyle render. When `renderImage` is set, cards, home, and search show that render, and the product page puts it first while the original photos stay in the gallery.
+
+Import or refresh renders from a folder with `manifest.json`:
+
+```bash
+npm run import-renders -- /path/to/apc-renders
+```
+
+The script writes WebP files to `public/media/renders/` and updates `data/catalog.json` by product slug. Running it again adds new batches and refreshes changed files.
 
 A later admin UI or API can write the same JSON shape. Switch the repository to `/api/catalog` and `/api/site`, or set `VITE_CATALOG_URL` and `VITE_SITE_URL`.
 

@@ -15,7 +15,8 @@ import {
   getProduct,
   loadCatalog,
   loadSite,
-  productImage,
+  productCardImage,
+  productGallery,
   productsForCategory,
   rootCategories,
   searchProducts,
@@ -38,6 +39,21 @@ function useStorefront() {
       .catch((err: Error) => setError(err.message));
   }, []);
   return { data, error };
+}
+
+function DocumentMeta({ site }: { site: SiteContent }) {
+  useEffect(() => {
+    document.title = `${site.brand.name} — ${site.brand.slogan}`;
+    const description = `${site.brand.legalName}. ${site.brand.slogan} ${site.brand.subslogan}`;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "description");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", description);
+  }, [site]);
+  return null;
 }
 
 function ScrollTop() {
@@ -72,6 +88,7 @@ export default function App() {
   }
   return (
     <>
+      <DocumentMeta site={data.site} />
       <ScrollTop />
       <Header catalog={data.catalog} site={data.site} />
       <SiteCampaignBanner site={data.site} />
@@ -281,6 +298,7 @@ function Home({ catalog, site }: Storefront) {
           <div className="hero-copy">
             <p className="eyebrow">{site.brand.tagline}</p>
             <h1>{site.brand.slogan}</h1>
+            <p className="subslogan">{site.brand.subslogan}</p>
             <p className="lead">{site.copy.homeWelcome}</p>
             <form className="hero-search" onSubmit={onHeroSearch} role="search">
               <label className="sr-only" htmlFor="hero-search">
@@ -572,10 +590,10 @@ function ProductGrid({ products }: { products: Product[] }) {
 
 function ProductCard({ product }: { product: Product }) {
   const cart = useCart();
-  const image = productImage(product);
+  const image = productCardImage(product);
   return (
     <article className="product-card">
-      <Link to={`/shop/${product.slug}`} className="product-media">
+      <Link to={`/shop/${product.slug}`} className={product.renderImage ? "product-media has-render" : "product-media"}>
         {image ? <img src={image} alt={product.name} loading="lazy" /> : <span className="placeholder">Foto volgt</span>}
       </Link>
       <div className="product-body">
@@ -598,9 +616,10 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
   const [qty, setQty] = useState(1);
   const [active, setActive] = useState(0);
   const companions = frequentlyBoughtTogether(catalog, site, product);
-  const images = product.renderImage
-    ? [{ src: product.renderImage, alt: product.name, role: "primary" as const }, ...product.images]
-    : product.images;
+  const images = productGallery(product);
+  useEffect(() => {
+    setActive(0);
+  }, [product.slug]);
   const related = product.categorySlugs
     .flatMap((slug) => productsForCategory(catalog, slug))
     .filter((item, index, all) => item.slug !== product.slug && all.findIndex((other) => other.slug === item.slug) === index)
@@ -619,14 +638,20 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
       </nav>
       <div className="detail">
         <div>
-          <div className="detail-media">
-            {images[active] ? <img src={images[active].src} alt={product.name} /> : <span className="placeholder">Foto niet beschikbaar</span>}
+          <div className={product.renderImage && active === 0 ? "detail-media has-render" : "detail-media"}>
+            {images[active] ? <img src={images[active].src} alt={images[active].alt} /> : <span className="placeholder">Foto niet beschikbaar</span>}
           </div>
           {images.length > 1 ? (
             <div className="thumbs">
               {images.map((image, index) => (
-                <button key={image.src} className={index === active ? "active" : ""} onClick={() => setActive(index)}>
-                  <img src={image.src} alt="" />
+                <button
+                  key={`${image.src}-${index}`}
+                  className={index === active ? "active" : ""}
+                  onClick={() => setActive(index)}
+                  aria-label={index === 0 && product.renderImage ? "Lifestylefoto" : `Productfoto ${index}`}
+                  aria-pressed={index === active}
+                >
+                  <img src={image.thumb} alt="" />
                 </button>
               ))}
             </div>
@@ -756,7 +781,7 @@ function CartPage({ catalog, site }: { catalog: Catalog; site: SiteContent }) {
             {lines.map(({ line, product }) => (
               <li key={product.id}>
                 <Link to={`/shop/${product.slug}`}>
-                  {productImage(product) ? <img src={productImage(product)!} alt="" /> : null}
+                  {productCardImage(product) ? <img src={productCardImage(product)!} alt="" /> : null}
                 </Link>
                 <div>
                   <Link to={`/shop/${product.slug}`}>{product.name}</Link>

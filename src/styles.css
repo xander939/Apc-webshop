@@ -168,6 +168,14 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   box-shadow: var(--shadow);
 }
 .hero-copy { padding: 12px 8px 12px 10px; }
+.subslogan {
+  margin: 0 0 0.7em;
+  max-width: 28rem;
+  color: var(--navy);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
 .hero-actions, .buy-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .hero-search {
   display: flex;
@@ -298,6 +306,8 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   padding: 16px;
 }
 .product-media img { max-height: 176px; width: auto; object-fit: contain; transition: transform 0.35s ease; }
+.product-media.has-render { padding: 8px; }
+.product-media.has-render img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .product-card:hover .product-media img { transform: scale(1.04); }
 .product-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .product-body h2 { font-size: 1.02rem; font-family: "Nunito Sans", sans-serif; letter-spacing: 0; font-weight: 800; }
@@ -496,6 +506,7 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
 }
 .detail-media { overflow: hidden; min-width: 0; }
 .detail-media img { width: 100%; max-width: 100%; height: auto; max-height: 460px; object-fit: contain; }
+.detail-media.has-render img { width: 100%; height: auto; max-height: 460px; object-fit: contain; }
 .thumbs { max-width: 100%; }
 .thumbs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; }
 .thumbs button { width: 72px; height: 72px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); padding: 4px; }
@@ -594,6 +605,7 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   .hero-photo { height: 250px; }
   .detail-media { min-height: 280px; padding: 16px; }
   .detail-media img { max-height: 280px; width: 100%; }
+  .detail-media.has-render img { height: auto; max-height: 280px; }
   .cart-lines li { grid-template-columns: 72px 1fr; }
   .cart-lines img { width: 72px; height: 72px; }
   .cart-lines strong { grid-column: 2; }

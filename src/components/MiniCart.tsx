@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../cart/CartContext";
-import { formatPrice, productImage } from "../data/repository";
+import { formatPrice, productCardImage } from "../data/repository";
 import type { Catalog, SiteContent } from "../data/types";
 import { cartTotalCents } from "../services/merchandising";
 import { ShippingProgress } from "./ShippingProgress";
@@ -39,7 +39,7 @@ export function MiniCart({
             <ul className="minicart-lines">
               {lines.map(({ line, product }) => (
                 <li key={product!.id}>
-                  {productImage(product!) ? <img src={productImage(product!)!} alt="" /> : null}
+                  {productCardImage(product!) ? <img src={productCardImage(product!)!} alt="" /> : null}
                   <div>
                     <Link to={`/shop/${product!.slug}`} onClick={onClose}>
                       {product!.name}

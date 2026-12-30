@@ -28,7 +28,8 @@ A later admin UI or API should write the same records. Point the repository at `
 | `description` | Paragraphs of the product description |
 | `images` | Photos. `role` is `primary` or `gallery` |
 | `imageStatus` | `migrated` or `missing` |
-| `renderImage` | Phase 2 hook. When set, the shop shows this image instead of `images[0]` |
+| `renderImage` | AI lifestyle render. When set, listings and the product page use it as the main image. Original photos stay in `images` |
+| `renderThumb` | Smaller WebP of the same render for cards, search, and gallery thumbnails |
 | `categorySlugs` | Categories that list this product |
 | `breadcrumb` | Category trail shown on the product page |
 | `shopPosition` | Position in the shop listing |
@@ -48,7 +49,7 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand, contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, seasonal campaigns, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, and deal countdown are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
+`data/site.json` holds brand (including `slogan` and `subslogan`), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce preview settings, login and account copy, newsletter and popup settings, the monthly deal countdown, seasonal campaigns, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, integration provider names, migrated page texts, and media paths. The free-shipping amount, newsletter welcome discount, bundle discount, and deal countdown are preview settings, not confirmed shop rules. See `INTEGRATIONS.md`.
 
 ## Later admin and API
 

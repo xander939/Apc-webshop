@@ -427,8 +427,9 @@ def main():
                 image_failures.append({"slug": p["slug"], "url": url})
         p["images"] = local
         p["imageStatus"] = "migrated" if local else "missing"
-        # phase-2 hook
+        # Renders are imported separately and must survive a catalog rebuild.
         p["renderImage"] = None
+        p["renderThumb"] = None
         del p["sourceImages"]
 
     categories = []
@@ -492,7 +493,20 @@ def main():
         "products": products,
         "shopOrder": shop_order,
     }
-    json.dump(catalog, open(os.path.join(DATA, "catalog.json"), "w"), ensure_ascii=False, indent=2)
+    catalog_path = os.path.join(DATA, "catalog.json")
+    if os.path.exists(catalog_path):
+        previous_catalog = json.load(open(catalog_path))
+        previous_renders = {
+            item["slug"]: item
+            for item in previous_catalog.get("products", [])
+            if item.get("renderImage")
+        }
+        for product in products:
+            previous = previous_renders.get(product["slug"])
+            if previous:
+                product["renderImage"] = previous.get("renderImage")
+                product["renderThumb"] = previous.get("renderThumb")
+    json.dump(catalog, open(catalog_path, "w"), ensure_ascii=False, indent=2)
 
     # site content
     pages = {
@@ -510,7 +524,8 @@ def main():
         "brand": {
             "name": "APC",
             "legalName": "APC-groep BV",
-            "slogan": "Alles voor uw auto",
+            "slogan": "Uw auto, onze zorg.",
+            "subslogan": "Al generaties staan wij voor kwaliteit, service en vakmanschap.",
             "tagline": "Find. Click. Buy. Enjoy.",
             "vat": "BE0414788034",
             "logo": "/brand/logo.png",
@@ -706,6 +721,8 @@ def main():
                 site[key] = previous[key]
         if "copy" in previous:
             site["copy"] = {**site.get("copy", {}), **previous["copy"]}
+        if "brand" in previous:
+            site["brand"] = {**site.get("brand", {}), **previous["brand"]}
     json.dump(site, open(site_path, "w"), ensure_ascii=False, indent=2)
     # The storefront serves copies of data/*.json. Edit only the files in data/.
     os.makedirs(os.path.join(PUBLIC, "data"), exist_ok=True)

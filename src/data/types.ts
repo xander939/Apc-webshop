@@ -16,8 +16,10 @@ export type Product = {
   description: string[];
   images: ProductImage[];
   imageStatus: "migrated" | "missing";
-  /** Phase 2: replace the catalog photo with an AI product render. */
+  /** AI lifestyle render. When set, listings and the product page use it as the main image. */
   renderImage: string | null;
+  /** Smaller WebP of the same render, used on cards, search, and gallery thumbnails. */
+  renderThumb?: string | null;
   categorySlugs: string[];
   breadcrumb: { name: string; slug: string }[];
   shopPosition: number;
@@ -63,6 +65,7 @@ export type SiteContent = {
     name: string;
     legalName: string;
     slogan: string;
+    subslogan: string;
     tagline: string;
     vat: string;
     logo: string;

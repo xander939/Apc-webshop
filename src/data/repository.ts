@@ -43,8 +43,31 @@ export function loadSite(): Promise<SiteContent> {
   return sitePromise;
 }
 
+/** Full image for the product page. Prefers the lifestyle render. */
 export function productImage(product: Product): string | null {
   return product.renderImage ?? product.images[0]?.src ?? null;
+}
+
+/** Card and thumbnail image. Uses the smaller render when one was imported. */
+export function productCardImage(product: Product): string | null {
+  return product.renderThumb ?? product.renderImage ?? product.images[0]?.src ?? null;
+}
+
+export function productGallery(product: Product): { src: string; thumb: string; alt: string }[] {
+  const photos = product.images.map((image) => ({
+    src: image.src,
+    thumb: image.src,
+    alt: image.alt || product.name,
+  }));
+  if (!product.renderImage) return photos;
+  return [
+    {
+      src: product.renderImage,
+      thumb: product.renderThumb ?? product.renderImage,
+      alt: product.name,
+    },
+    ...photos,
+  ];
 }
 
 export function formatPrice(cents: number | null): string {
