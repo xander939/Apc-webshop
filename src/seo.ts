@@ -1,5 +1,5 @@
 import type { Catalog, Product, SiteContent } from "./data/types";
-import { getCategory, getProduct } from "./data/repository";
+import { getCategory, getProduct, originalImageSrc } from "./data/repository";
 import { campaignBySlug } from "./services/promotions";
 
 export type PageSeo = {
@@ -82,7 +82,7 @@ export function seoForLocation(catalog: Catalog, site: SiteContent, pathname: st
 
 function productSeo(site: SiteContent, product: Product): PageSeo {
   const description = product.description[0] || fill(site.seo.productDescription, { name: product.name });
-  const image = product.renderImage || product.images[0]?.src || site.brand.logo;
+  const image = product.renderImage || (product.images[0] ? originalImageSrc(product.images[0]) : "") || site.brand.logo;
   return {
     title: fill(site.seo.productTitle, { name: product.name }),
     description: clip(description),

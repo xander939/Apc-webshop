@@ -44,4 +44,4 @@ Preview submissions are stored in `localStorage` under `apc-preview-inbox-v1`. T
 
 Companions and bundles only use products that exist in `data/catalog.json`. The migrated catalog has funnels, but no oil filters, and Thule boxes and bike carriers, but no roof bars. Those rules say so in config and can be extended when the products are added.
 
-`product.renderImage` is still the hook for later AI lifestyle renders. When it is set, `productImage()` shows it instead of the migrated photo.
+`product.renderImage` is the lifestyle render used on listings and as the first product-page image. Original photos stay in `product.images`. `src` is reserved for a future backend or CDN. Until then the product page loads `sourceUrl` from the current shop, lazily, and drops a photo that fails to load. Original photo files are not bundled.

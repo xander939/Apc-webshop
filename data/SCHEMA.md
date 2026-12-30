@@ -26,7 +26,7 @@ A later admin UI or API should write the same records. Point the repository at `
 | `currency` | `EUR` |
 | `vatIncluded` | `true` |
 | `description` | Paragraphs of the product description |
-| `images` | Photos. `role` is `primary` or `gallery` |
+| `images` | Original photos. `src` is the path a future backend or CDN can serve. `sourceUrl` is the current photo on autopartscenter.be. `role` is `primary` or `gallery`. The product page shows the lifestyle render first, then these originals. |
 | `imageStatus` | `migrated` or `missing` |
 | `renderImage` | AI lifestyle render. When set, listings and the product page use it as the main image. Original photos stay in `images` |
 | `renderThumb` | Smaller WebP of the same render for cards, search, and gallery thumbnails |

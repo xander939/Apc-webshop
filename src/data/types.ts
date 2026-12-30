@@ -1,5 +1,8 @@
 export type ProductImage = {
+  /** Path a future backend or CDN can serve. Kept even when the file is not bundled. */
   src: string;
+  /** Current original photo on the live shop. Used until a backend or CDN serves `src`. */
+  sourceUrl?: string;
   alt: string;
   role: "primary" | "gallery";
 };

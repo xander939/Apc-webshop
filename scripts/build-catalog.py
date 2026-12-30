@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the APC catalog from crawled HTML. Presentation never reads HTML."""
 import hashlib, html as H, json, os, re, urllib.request
+from urllib.parse import quote, urlsplit, urlunsplit
 from html.parser import HTMLParser
 from io import BytesIO
 from PIL import Image
@@ -31,10 +32,13 @@ def abs_url(src):
         return ""
     src = H.unescape(src).split("?")[0]
     if src.startswith("http"):
-        return src
-    if src.startswith("/"):
-        return BASE + src
-    return BASE + "/" + src
+        url = src
+    elif src.startswith("/"):
+        url = BASE + src
+    else:
+        url = BASE + "/" + src
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%"), parts.query, parts.fragment))
 
 
 def slugify_file(url):
@@ -422,9 +426,20 @@ def main():
             dest = os.path.join(IMG_PRODUCTS, fname)
             ok = download(url, dest, max_side=900 if n == 0 else 800)
             if ok:
-                local.append({"src": f"/media/products/{fname}", "alt": p["name"], "role": "primary" if n == 0 else "gallery"})
+                local.append({
+                    "src": f"/media/products/{fname}",
+                    "sourceUrl": url,
+                    "alt": p["name"],
+                    "role": "primary" if n == 0 else "gallery",
+                })
             else:
                 image_failures.append({"slug": p["slug"], "url": url})
+                local.append({
+                    "src": f"/media/products/{fname}",
+                    "sourceUrl": url,
+                    "alt": p["name"],
+                    "role": "primary" if n == 0 else "gallery",
+                })
         p["images"] = local
         p["imageStatus"] = "migrated" if local else "missing"
         # Renders are imported separately and must survive a catalog rebuild.

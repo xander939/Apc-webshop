@@ -1,4 +1,4 @@
-import type { Catalog, Category, Product, SiteContent } from "./types";
+import type { Catalog, Category, Product, ProductImage, SiteContent } from "./types";
 
 /**
  * Single read path for storefront data.
@@ -43,29 +43,53 @@ export function loadSite(): Promise<SiteContent> {
   return sitePromise;
 }
 
+/** Original photo URL. Prefers a future CDN `src`, then the live shop `sourceUrl`. */
+export function originalImageSrc(image: ProductImage): string {
+  const raw = /^https?:\/\//.test(image.src) ? image.src : image.sourceUrl || image.src;
+  if (!/^https?:\/\//.test(raw)) return raw;
+  try {
+    const url = new URL(raw);
+    url.pathname = url.pathname
+      .split("/")
+      .map((part) => encodeURIComponent(decodeURIComponent(part)))
+      .join("/");
+    return url.toString();
+  } catch {
+    return raw;
+  }
+}
+
 /** Full image for the product page. Prefers the lifestyle render. */
 export function productImage(product: Product): string | null {
-  return product.renderImage ?? product.images[0]?.src ?? null;
+  if (product.renderImage) return product.renderImage;
+  return product.images[0] ? originalImageSrc(product.images[0]) : null;
 }
 
 /** Card and thumbnail image. Uses the smaller render when one was imported. */
 export function productCardImage(product: Product): string | null {
-  return product.renderThumb ?? product.renderImage ?? product.images[0]?.src ?? null;
+  if (product.renderThumb || product.renderImage) return product.renderThumb ?? product.renderImage;
+  return product.images[0] ? originalImageSrc(product.images[0]) : null;
 }
 
-export function productGallery(product: Product): { src: string; thumb: string; alt: string }[] {
-  const photos = product.images.map((image) => ({
-    src: image.src,
-    thumb: image.src,
-    alt: image.alt || product.name,
-  }));
+export function productGallery(product: Product): { src: string; thumb: string; alt: string; original: boolean }[] {
+  const photos = product.images.map((image) => {
+    const src = originalImageSrc(image);
+    return {
+      src,
+      thumb: src,
+      alt: image.alt || product.name,
+      original: true,
+    };
+  });
   if (!product.renderImage) return photos;
   return [
     {
       src: product.renderImage,
       thumb: product.renderThumb ?? product.renderImage,
       alt: product.name,
+      original: false,
     },
+    ...photos,
   ];
 }
 

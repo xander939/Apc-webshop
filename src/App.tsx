@@ -664,10 +664,18 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
   const showRent = productInCategories(catalog, product, site.rental.categorySlugs);
   const showMontage = productInCategories(catalog, product, site.montage.categorySlugs, site.montage.excludeCategorySlugs);
   const companions = frequentlyBoughtTogether(catalog, site, product);
-  const images = productGallery(product);
+  const gallery = productGallery(product);
+  const [failedImages, setFailedImages] = useState<string[]>([]);
+  const images = gallery.filter((image) => !failedImages.includes(image.src));
   useEffect(() => {
     setActive(0);
+    setFailedImages([]);
   }, [product.slug]);
+  const activeImage = images[active] ?? images[0];
+  function dropFailedImage(src: string) {
+    setFailedImages((current) => (current.includes(src) ? current : [...current, src]));
+    setActive(0);
+  }
   const related = product.categorySlugs
     .flatMap((slug) => productsForCategory(catalog, slug))
     .filter((item, index, all) => item.slug !== product.slug && all.findIndex((other) => other.slug === item.slug) === index)
@@ -686,8 +694,17 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
       </nav>
       <div className="detail">
         <div>
-          <div className={product.renderImage && active === 0 ? "detail-media has-render" : "detail-media"}>
-            {images[active] ? <img src={images[active].src} alt={images[active].alt} /> : <span className="placeholder">Foto niet beschikbaar</span>}
+          <div className={activeImage && !activeImage.original ? "detail-media has-render" : "detail-media"}>
+            {activeImage ? (
+              <img
+                src={activeImage.src}
+                alt={activeImage.alt}
+                loading={activeImage.original ? "lazy" : "eager"}
+                onError={() => dropFailedImage(activeImage.src)}
+              />
+            ) : (
+              <span className="placeholder">Foto niet beschikbaar</span>
+            )}
           </div>
           {images.length > 1 ? (
             <div className="thumbs">
@@ -696,10 +713,15 @@ function ProductPage({ catalog, site, product }: { catalog: Catalog; site: SiteC
                   key={`${image.src}-${index}`}
                   className={index === active ? "active" : ""}
                   onClick={() => setActive(index)}
-                  aria-label={index === 0 && product.renderImage ? "Lifestylefoto" : `Productfoto ${index}`}
+                  aria-label={image.original ? `Productfoto ${index}` : "Lifestylefoto"}
                   aria-pressed={index === active}
                 >
-                  <img src={image.thumb} alt={`${product.name}, foto ${index + 1}`} />
+                  <img
+                    src={image.thumb}
+                    alt={`${product.name}, foto ${index + 1}`}
+                    loading="lazy"
+                    onError={() => dropFailedImage(image.src)}
+                  />
                 </button>
               ))}
             </div>
