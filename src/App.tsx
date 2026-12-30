@@ -341,15 +341,6 @@ function Home({ catalog, site }: Storefront) {
 
       <ReviewsStrip site={site} />
 
-      <section className="wrap usp-bar" aria-label="Waarom APC">
-        {site.home.usps.map((item) => (
-          <Link key={item.title} to={item.href} className="usp">
-            <strong>{item.title}</strong>
-            <span>{item.text}</span>
-          </Link>
-        ))}
-      </section>
-
       <section className="wrap section">
         <div className="section-head">
           <h2>Waarvoor komt u langs?</h2>
@@ -407,6 +398,15 @@ function Home({ catalog, site }: Storefront) {
           </div>
         </section>
       ) : null}
+
+      <section className="wrap usp-bar" aria-label="Waarom APC">
+        {site.home.usps.map((item) => (
+          <Link key={item.title} to={item.href} className="usp">
+            <strong>{item.title}</strong>
+            <span>{item.text}</span>
+          </Link>
+        ))}
+      </section>
 
       <section className="wrap section">
         <div className="section-head">
