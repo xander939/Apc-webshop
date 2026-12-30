@@ -631,16 +631,16 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   .search { grid-column: 1 / -1; order: 5; }
   .usp-bar, .deal, .cat-grid, .cat-grid-more, .bundle-grid, .campaign-banner, .footer-newsletter, .alert-form { grid-template-columns: 1fr; }
   .reviews-strip {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    padding: 12px 14px;
-    font-size: 1rem;
-    white-space: normal;
-    text-align: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    white-space: nowrap;
   }
-  .reviews-strip .stars { font-size: 1.3rem; }
-  .reviews-strip strong { font-size: 1.2rem; }
-  .reviews-strip .reviews-short, .reviews-strip a { font-size: 1rem; }
+  .reviews-strip .stars { font-size: 1rem; letter-spacing: 1px; }
+  .reviews-strip strong { font-size: 0.82rem; }
+  .reviews-strip .reviews-short, .reviews-strip a { font-size: 0.82rem; }
   .reviews-full { display: none; }
   .reviews-short { display: inline; }
   .campaign-banner div { padding: 0 16px 16px; }
