@@ -24,3 +24,12 @@ export function formatRating(rating: number): string {
 export function formatReviewCount(count: number): string {
   return new Intl.NumberFormat("nl-BE").format(count);
 }
+
+/** First name plus last initial. A name that is already first name plus initial stays as published. */
+export function formatReviewAuthor(author: string): string {
+  const parts = author.trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return author.trim();
+  const last = parts[parts.length - 1];
+  if (last.length === 1) return `${parts[0]} ${last}`;
+  return `${parts[0]} ${last.charAt(0).toUpperCase()}.`;
+}

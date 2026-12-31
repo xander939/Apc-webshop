@@ -50,7 +50,7 @@ A later admin UI or API should write the same records. Point the repository at `
 
 ## Site
 
-`data/site.json` holds brand (including `slogan` and `subslogan`; the homepage hero shows those two lines), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce settings, login and account copy, newsletter and popup settings, the monthly deal countdown, the monthly campaign band, seasonal campaign pages, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The newsletter welcome discount and deal countdown stay preview settings. `bundleDiscountPercent` is the bundle discount, currently `10`. Home delivery is free from `commerce.freeShippingFromCents` (currently 5000, €50) after discounts; below that the shop charges `commerce.standardDeliveryCents` (€6.95). A later backend can change these amounts in this same file. See `INTEGRATIONS.md`.
+`data/site.json` holds brand (including `slogan` and `subslogan`; the homepage hero shows those two lines), contact, stores, opening hours, homepage highlights, promises, footer note, short UI copy, homepage blocks, commerce settings, login and account copy, newsletter and popup settings, the monthly deal countdown, the monthly campaign band, seasonal campaign pages, bundles, merchandising rules, alert copy, a hidden loyalty placeholder, Google review scores and verbatim review highlights, pickup copy, the Louego rental block, montage and appointment copy, SEO titles, integration provider names, migrated page texts, and media paths. The newsletter welcome discount and deal countdown stay preview settings. `bundleDiscountPercent` is the bundle discount, currently `10`. Home delivery is free from `commerce.freeShippingFromCents` (currently 5000, €50) after discounts; below that the shop charges `commerce.standardDeliveryCents` (€6.95). A later backend can change these amounts in this same file. See `INTEGRATIONS.md`.
 
 ### Monthly campaigns
 
@@ -84,6 +84,10 @@ The cart and mini-cart show `Nog €X tot gratis levering` until the subtotal af
 ### Bundles
 
 `bundleDiscountPercent` is the percent off items added with a bundle. Bundle cards show `Bundelkorting -10%`, the previous total struck through, and the new total. The cart remembers which bundles were added. The cart and checkout show the bundle discount as its own line. If a bundle item is also in the monthly campaign, the shop applies only the higher percent for that item. Removing a bundle item drops the bundle discount until every item of that bundle is in the cart again.
+
+### Reviews
+
+`reviews.highlights` is a list of real Google reviews. Each item has `text` (verbatim), `author`, `store`, `rating`, and `sourceUrl`. The homepage shows a compact strip of 5-star quotes only when the list is non-empty. Desktop shows three quotes in one row. Mobile shows a horizontal swipe row of one-line quotes. Per-store scores stay in `reviews.stores` and are not displayed. `quotePlaceholder` is not displayed.
 
 ### Pickup, rental, montage, SEO
 

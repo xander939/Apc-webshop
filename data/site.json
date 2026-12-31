@@ -631,7 +631,44 @@
         "mapsQuery": "APC Kampenhout"
       }
     ],
-    "quotes": []
+    "quotes": [],
+    "highlights": [
+      {
+        "text": "Heel goede service, heel bereikbaar",
+        "author": "Lise Snoeck",
+        "store": "Kontich",
+        "rating": 5,
+        "sourceUrl": "https://ciaovie.fr/autoparts-kontich/"
+      },
+      {
+        "text": "Vriendelijk personeel en helpt je meteen verder.",
+        "author": "Yoren Muyldermans",
+        "store": "Kontich",
+        "rating": 5,
+        "sourceUrl": "https://ciaovie.fr/autoparts-kontich/"
+      },
+      {
+        "text": "Het is de winkel waar je alles kunt vinden wat je nodig hebt",
+        "author": "marian c",
+        "store": "Kontich",
+        "rating": 5,
+        "sourceUrl": "https://ciaovie.fr/autoparts-kontich/"
+      },
+      {
+        "text": "Un choix immense. Service impeccable",
+        "author": "Philippe Bloch",
+        "store": "Kontich",
+        "rating": 5,
+        "sourceUrl": "https://ciaovie.fr/autoparts-kontich/"
+      },
+      {
+        "text": "Wat een super service! Heel vriendelijke en behulpzame medewerkers, zoals het hoort! Dan ook nog de beste prijzen. Op en top correct, zeer aanbevolen!",
+        "author": "Iris Brandao",
+        "store": "Kontich",
+        "rating": 5,
+        "sourceUrl": "https://ciaovie.fr/autoparts-kontich/"
+      }
+    ]
   },
   "integrations": {
     "newsletter": {

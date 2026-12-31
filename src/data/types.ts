@@ -386,6 +386,15 @@ export type ReviewQuote = {
   text: string | null;
 };
 
+/** Verbatim 5-star Google review. The shop shows these only when the list is non-empty. */
+export type ReviewHighlight = {
+  text: string;
+  author: string;
+  store: string;
+  rating: number;
+  sourceUrl: string;
+};
+
 export type ReviewsConfig = {
   lookedUpOn: string;
   sourceLabel: string;
@@ -398,6 +407,8 @@ export type ReviewsConfig = {
   /** Kept for a later update. The shop does not show per-store scores. */
   stores: StoreReview[];
   quotes: ReviewQuote[];
+  /** Real Google review quotes. Empty means the homepage renders no quote strip. */
+  highlights: ReviewHighlight[];
 };
 
 export type CartLine = {

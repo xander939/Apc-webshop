@@ -18,7 +18,7 @@ Edit `data/site.json`. The shop reads it through `src/data/repository.ts`.
 | `commerce` | Free home delivery from `freeShippingFromCents` after campaign and bundle discounts, the pickup label, and `standardDeliveryCents` below that threshold. |
 | `account` / `alerts` | Placeholder copy for account creation, stock alerts, and price alerts. |
 | `loyalty` | Points model only. `visible: false`, so the shop does not show it. |
-| `reviews` | Combined Google score shown as one strip under the home hero. Per-store ratings stay in this block for a later update and are not displayed. `quotes` stays empty until real review texts are added. |
+| `reviews` | Combined Google score shown as one strip under the home hero. Per-store ratings stay in this block for a later update and are not displayed. `quotes` stays empty. `highlights` holds verbatim 5-star Google reviews (`text`, `author`, `store`, `rating`, `sourceUrl`). The homepage shows a compact quote strip only when that list is non-empty. `quotePlaceholder` is not displayed. |
 | `pickup` | Copy for store choice and the ready-for-pickup line. The chosen store is remembered in `localStorage` under `pickup.storageKey`. |
 | `rental` | “Liever huren?” block. `categorySlugs` decides which product pages show it. The button opens `url` in a new tab. |
 | `montage` / `appointments` | Montage offer and the appointment form. Prices stay `op aanvraag`. Time slots are a preview until an agenda is connected. |

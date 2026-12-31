@@ -341,21 +341,53 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin: 18px auto 0;
-  padding: 36px 32px;
+  gap: 10px;
+  margin: 14px auto 0;
+  padding: 24px 22px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper);
   color: var(--navy);
-  font-size: 23px;
+  font-size: 15px;
   white-space: nowrap;
 }
-.reviews-strip .stars { font-size: 40px; letter-spacing: 3px; }
-.reviews-strip strong { font-size: 44px; font-weight: 800; line-height: 1; }
-.reviews-strip .reviews-full, .reviews-strip .reviews-short { color: var(--muted); font-size: 23px; }
-.reviews-strip a { font-size: 20px; font-weight: 800; color: var(--orange-deep); }
+.reviews-strip .stars { font-size: 26px; letter-spacing: 2px; }
+.reviews-strip strong { font-size: 29px; font-weight: 800; line-height: 1; }
+.reviews-strip .reviews-full, .reviews-strip .reviews-short { color: var(--muted); font-size: 15px; }
+.reviews-strip a { font-size: 14px; font-weight: 800; color: var(--orange-deep); }
 .reviews-short { display: none; }
+.review-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px auto 0;
+}
+.review-highlight {
+  margin: 0;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.review-highlight .stars { font-size: 0.72rem; letter-spacing: 1px; }
+.review-highlight blockquote {
+  margin: 4px 0 0;
+  color: var(--navy);
+  font-size: 0.82rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.review-highlight figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.review-highlight:nth-child(n + 4) { display: none; }
 .promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px auto 6px; }
 .promise {
   background: var(--paper);
@@ -772,6 +804,29 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   .reviews-strip .reviews-short, .reviews-strip a { font-size: 0.82rem; }
   .reviews-full { display: none; }
   .reviews-short { display: inline; }
+  .review-highlights {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .review-highlight,
+  .review-highlight:nth-child(n + 4) {
+    display: block;
+    flex: 0 0 min(78vw, 280px);
+    scroll-snap-align: start;
+    padding: 6px 8px;
+  }
+  .review-highlight blockquote {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: unset;
+  }
   .campaign-banner div { padding: 0 16px 16px; }
   .hero-search { flex-direction: column; border-radius: 22px; }
   .deal div { padding: 0 18px 18px; }
