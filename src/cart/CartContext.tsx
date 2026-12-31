@@ -10,6 +10,8 @@ type CartContextValue = {
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
+  /** Increments after a product or bundle is added. The cart upsell notice listens to this. */
+  addedSeq: number;
 };
 
 type CartState = {
@@ -47,6 +49,7 @@ function addProduct(lines: CartLine[], product: Product, quantity: number): Cart
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartState>(() => readStored());
+  const [addedSeq, setAddedSeq] = useState(0);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
@@ -58,8 +61,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       lines: cart.lines,
       bundles: cart.bundles,
       count,
+      addedSeq,
       add(product, quantity = 1) {
         setCart((current) => ({ ...current, lines: addProduct(current.lines, product, quantity) }));
+        setAddedSeq((current) => current + 1);
       },
       addBundle(bundle, products) {
         setCart((current) => {
@@ -72,6 +77,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             : [...current.bundles, { bundleId: bundle.id, quantity: 1 }];
           return { lines, bundles };
         });
+        setAddedSeq((current) => current + 1);
       },
       setQuantity(productId, quantity) {
         setCart((current) => ({
@@ -92,7 +98,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setCart({ lines: [], bundles: [] });
       },
     };
-  }, [cart]);
+  }, [cart, addedSeq]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

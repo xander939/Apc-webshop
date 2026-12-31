@@ -572,7 +572,21 @@
       "trechter-tuit",
       "motip-glass-cleaner-500ml-1st",
       "arbre-magique-luchtverfrisser-vaniglia"
-    ]
+    ],
+    "cartUpsell": {
+      "enabled": true,
+      "source": "rules",
+      "title": "Deze items worden vaak samen gekocht",
+      "addLabel": "Toevoegen",
+      "addedLabel": "Toegevoegd",
+      "continueLabel": "Verder naar winkelmand",
+      "closeLabel": "Sluiten",
+      "afterAddText": "Toegevoegd aan uw winkelmand.",
+      "afterAddLabel": "Naar winkelmand",
+      "storageKey": "apc-cart-upsell-v1",
+      "maxSuggestions": 4,
+      "orderPairs": []
+    }
   },
   "account": {
     "title": "Account",
@@ -697,6 +711,9 @@
       "provider": "preview"
     },
     "stock": {
+      "provider": "preview"
+    },
+    "analytics": {
       "provider": "preview"
     }
   },

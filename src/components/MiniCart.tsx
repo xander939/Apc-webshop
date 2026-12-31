@@ -4,6 +4,7 @@ import { formatPrice, productCardImage } from "../data/repository";
 import type { Catalog, SiteContent } from "../data/types";
 import { cartBundleDiscountCents, cartLineTotalCents, cartTotalCents } from "../services/merchandising";
 import { bundleDiscountPercent, productSale } from "../services/promotions";
+import { useCartUpsell } from "./CartUpsell";
 import { ChosenStoreNote } from "./PickupChoice";
 import { ShippingProgress } from "./ShippingProgress";
 
@@ -19,6 +20,7 @@ export function MiniCart({
   onClose: () => void;
 }) {
   const cart = useCart();
+  const upsell = useCartUpsell();
   if (!open) return null;
   const lines = cart.lines
     .map((line) => ({ line, product: catalog.products.find((product) => product.id === line.productId) }))
@@ -75,7 +77,14 @@ export function MiniCart({
             </p>
           </>
         )}
-        <Link className="btn btn-primary" to="/winkelmandje" onClick={onClose}>
+        <Link
+          className="btn btn-primary"
+          to="/winkelmandje"
+          onClick={(event) => {
+            onClose();
+            if (upsell.requestCart()) event.preventDefault();
+          }}
+        >
           Naar de winkelmand
         </Link>
       </aside>

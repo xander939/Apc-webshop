@@ -275,6 +275,23 @@ export type FrequentlyBoughtRule = {
 export type MerchandisingConfig = {
   frequentlyBoughtTogether: FrequentlyBoughtRule[];
   cartAddOnSlugs: string[];
+  cartUpsell: CartUpsellConfig;
+};
+
+/** Cart click-through suggestions. `source: "orders"` reads `orderPairs` once real order data is written. */
+export type CartUpsellConfig = {
+  enabled: boolean;
+  source: "rules" | "orders";
+  title: string;
+  addLabel: string;
+  addedLabel: string;
+  continueLabel: string;
+  closeLabel: string;
+  afterAddText: string;
+  afterAddLabel: string;
+  storageKey: string;
+  maxSuggestions: number;
+  orderPairs: { productSlug: string; companionSlugs: string[] }[];
 };
 
 export type AccountConfig = {
@@ -310,6 +327,7 @@ export type IntegrationConfig = {
   pickupNotice: { provider: "preview" | "api" };
   appointments: { provider: "preview" | "api" };
   stock: { provider: "preview" | "api" };
+  analytics: { provider: "preview" | "api" };
 };
 
 export type PickupConfig = {

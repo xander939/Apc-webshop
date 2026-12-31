@@ -4,6 +4,7 @@ import { useCart } from "./cart/CartContext";
 import { AppointmentFlow } from "./components/AppointmentFlow";
 import { MonthlyCampaignBand } from "./components/MonthlyCampaignBand";
 import { ChosenStoreNote, PickupChoice } from "./components/PickupChoice";
+import { CartUpsellProvider, useCartUpsell } from "./components/CartUpsell";
 import { MiniCart } from "./components/MiniCart";
 import { MontageOption } from "./components/MontageOption";
 import { NewsletterForm, welcomeOfferText } from "./components/NewsletterForm";
@@ -91,7 +92,7 @@ export default function App() {
     );
   }
   return (
-    <>
+    <CartUpsellProvider catalog={data.catalog} site={data.site}>
       <DocumentMeta catalog={data.catalog} site={data.site} />
       <ScrollTop />
       <Header catalog={data.catalog} site={data.site} />
@@ -130,7 +131,7 @@ export default function App() {
       </Routes>
       <Footer site={data.site} />
       <NewsletterPopup site={data.site} />
-    </>
+    </CartUpsellProvider>
   );
 }
 
@@ -142,6 +143,7 @@ function Header({ catalog, site }: Storefront) {
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const upsell = useCartUpsell();
   const roots = rootCategories(catalog);
 
   function onSearch(event: FormEvent) {
@@ -195,7 +197,13 @@ function Header({ catalog, site }: Storefront) {
         <Link to="/login" className="login-link">
           {site.copy.loginLabel}
         </Link>
-        <button className="cart-link" type="button" onClick={() => setCartOpen(true)}>
+        <button
+          className="cart-link"
+          type="button"
+          onClick={() => {
+            if (!upsell.requestCart()) setCartOpen(true);
+          }}
+        >
           Winkelmand
           <span className="cart-count">{cart.count}</span>
         </button>

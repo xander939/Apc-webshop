@@ -85,6 +85,10 @@ The cart and mini-cart show `Nog €X tot gratis levering` until the subtotal af
 
 `bundleDiscountPercent` is the percent off items added with a bundle. Bundle cards show `Bundelkorting -10%`, the previous total struck through, and the new total. The cart remembers which bundles were added. The cart and checkout show the bundle discount as its own line. If a bundle item is also in the monthly campaign, the shop applies only the higher percent for that item. Removing a bundle item drops the bundle discount until every item of that bundle is in the cart again.
 
+### Cart upsell
+
+`merchandising.cartUpsell` drives the “Deze items worden vaak samen gekocht” popup. It opens at most once per session (`storageKey` in `sessionStorage`) when the customer clicks through to the cart: the header `Winkelmand` button, `Naar winkelmand` after an add, or the mini-cart link. The popup is skipped when the cart is empty or there are no suggestions. Suggestions reuse `frequentlyBoughtTogether`, exclude items already in the cart, prefer in-stock products, and show at most `maxSuggestions` (4). Prices use the monthly campaign discount and, when adding the item completes a bundle, the bundle discount. The higher percent wins. `source: "rules"` uses the category rules. `source: "orders"` reads `orderPairs` (`productSlug`, `companionSlugs`) so real order data can replace the rules later. `orderPairs` stays empty until that data exists.
+
 ### Reviews
 
 `reviews.highlights` is a list of real Google reviews. Each item has `text` (verbatim), `author`, `store`, `rating`, and `sourceUrl`. The homepage shows a compact strip of 5-star quotes only when the list is non-empty. Desktop shows three quotes in one row. Mobile shows a horizontal swipe row of one-line quotes. Per-store scores stay in `reviews.stores` and are not displayed. `quotePlaceholder` is not displayed.

@@ -614,6 +614,73 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
   font-weight: 800;
   cursor: pointer;
 }
+.cart-added-note {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 45;
+  display: grid;
+  gap: 8px;
+  width: min(280px, calc(100% - 32px));
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-hover);
+}
+.cart-added-note p { margin: 0; font-weight: 800; color: var(--navy); }
+.cart-upsell-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(16, 37, 68, 0.42);
+}
+.cart-upsell {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: min(86vh, 640px);
+  overflow: auto;
+  padding: 22px 18px 18px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-hover);
+}
+.cart-upsell h2 { padding-right: 36px; font-size: 1.25rem; }
+.cart-upsell-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blush);
+  color: var(--navy);
+  font-size: 1.4rem;
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cart-upsell-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.cart-upsell-list li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.cart-upsell-list img, .cart-upsell-list .placeholder {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: white;
+}
+.cart-upsell-list strong { display: block; color: var(--navy); font-size: 0.92rem; line-height: 1.25; }
+.cart-upsell-list .btn-small { width: auto; white-space: nowrap; }
+.cart-upsell-continue { width: 100%; }
 .account-opt { display: flex; gap: 10px; align-items: start; font-weight: 800; }
 .account-opt small { display: block; font-weight: 600; color: var(--muted); }
 .benefit-list { padding-left: 18px; }
@@ -773,6 +840,13 @@ h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); }
 }
 
 @media (max-width: 900px) {
+  .cart-upsell-backdrop { place-items: end stretch; padding: 0; }
+  .cart-upsell {
+    width: 100%;
+    max-height: 86vh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
   .hero-shell, .detail, .cart-layout, .footer-grid, .highlight-grid, .store-grid { grid-template-columns: 1fr; }
   .hero-shell { padding: 18px; border-radius: 28px; }
   .hero-visual { min-height: 0; }
